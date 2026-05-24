@@ -1,0 +1,106 @@
+﻿@model EcomSaaS.Models.Product
+
+@{
+    ViewData["Title"] = "Product Details";
+    Layout = "_AdminLayout";
+}
+
+<div class="card shadow-sm p-4">
+    <!-- Header with Title + Buttons -->
+    <div class="d-flex justify-content-between align-items-center ">
+        <h4 class="mb-0 fw-bold">@ViewData["Title"]</h4>
+        <div class="btn-group">
+            <a href="@Url.Action("Edit", new { id = Model.Id })" class="btn btn-primary">
+                <i class="ti ti-edit me-1"></i> Edit
+            </a>
+            <a href="@Url.Action("Index")" class="btn btn-secondary">
+                <i class="ti ti-arrow-left me-1"></i> Back
+            </a>
+        </div>
+    </div>
+
+    <!-- Product ID below Title -->
+    <div class="mb-4 text-muted small">
+        <strong>ID:</strong> @Model.Id
+    </div>
+
+    <!-- Top Stats Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 h-100">
+                <h6 class="text-muted mb-2">Stock Quantity</h6>
+                <h3 class="fw-bold">@Model.StockQuantity</h3>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 h-100 text-center">
+                <h6 class="fw-bold mb-2">Product Image</h6>
+                @if (!string.IsNullOrEmpty(Model.ImageUrl))
+                {
+                    <img src="@Model.ImageUrl" alt="Product Image"
+                         class="img-fluid rounded"
+                         style="max-height: 80px; object-fit: contain;" />
+                }
+                else
+                {
+                    <p class="text-muted">No image available</p>
+                }
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 h-100">
+                <h6 class="text-muted mb-2">Status</h6>
+                <span class="badge @(Model.IsActive ? "bg-success" : "bg-danger") col-md-2 py-1" style="font-size: 0.75rem;">
+                    @(Model.IsActive ? "Active" : "Inactive")
+                </span>
+                <div class="mt-2 text-muted small">Code: @Model.Code</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Info Row -->
+    <div class="row g-3 mb-4">
+        <div class="col-md-8">
+            <div class="card shadow-sm p-3 h-100">
+                <h6 class="mb-3 fw-bold">
+                    <i class="ti ti-info-circle me-1"></i> Basic Information
+                </h6>
+
+                <div class="row mb-2">
+                    <div class="col-4 fw-bold">Product Name:</div>
+                    <div class="col-8">@Model.Name</div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 fw-bold">Description:</div>
+                    <div class="col-8">@(string.IsNullOrEmpty(Model.Description) ? "-" : Model.Description)</div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 fw-bold">Created (UTC):</div>
+                    <div class="col-8">@Model.CreatedAt.ToString("yyyy-MM-dd HH:mm")</div>
+                </div>
+
+                <div class="row mb-2">
+                    <div class="col-4 fw-bold">Updated (UTC):</div>
+                    <div class="col-8">@Model.UpdatedAt?.ToString("yyyy-MM-dd HH:mm")</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-4">
+            <div class="card shadow-sm p-3 h-100">
+                <h6 class="mb-3 fw-bold">
+                    <i class="ti ti-cash me-1"></i> Pricing
+                </h6>
+                <div class="d-flex justify-content-between mb-2">
+                    <strong>Price:</strong>
+                    <span class="text-success fw-bold">@Model.Price</span>
+                </div>
+                <hr />
+                <small class="text-muted">Prices are indicative and can be overridden per operation.</small>
+            </div>
+        </div>
+    </div>
+</div>

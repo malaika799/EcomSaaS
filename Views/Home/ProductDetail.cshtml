@@ -1,0 +1,453 @@
+﻿@model EcomSaaS.Models.Product
+@{
+    ViewData["Title"] = Model.Name ?? "Product Details";
+    Layout = "_Layout";
+}
+
+<body class="preload-wrapper">
+
+    <!-- Preload -->
+    <div class="preload preload-container">
+        <div class="preload-logo">
+            <div class="spinner"></div>
+        </div>
+    </div>
+    <!-- /Preload -->
+
+    <div id="wrapper">
+
+        <!-- Breadcrumb -->
+        <div class="tf-breadcrumb" style="margin-top: 94px;">
+            <div class="container">
+                <div class="tf-breadcrumb-wrap d-flex justify-content-between flex-wrap align-items-center">
+                    <div class="tf-breadcrumb-list">
+                        <a href="@Url.Action("Index", "Home")" class="text">Home</a>
+                        <i class="icon icon-arrow-right"></i>
+
+                        @if (Model.Category != null)
+                        {
+                            var categoryName = Model.Category.Name?.ToLower();
+                            string categoryAction = "";
+
+                            if (categoryName.Contains("women")) categoryAction = "WomenClothing";
+                            else if (categoryName.Contains("men")) categoryAction = "MenClothing";
+                            else if (categoryName.Contains("accessor")) categoryAction = "Accessories";
+
+                            if (!string.IsNullOrEmpty(categoryAction))
+                            {
+                                <a href="@Url.Action(categoryAction, "Home")" class="text">@Model.Category.Name</a>
+                                <i class="icon icon-arrow-right"></i>
+                            }
+                            else
+                            {
+                                <span class="text">@Model.Category.Name</span>
+                                <i class="icon icon-arrow-right"></i>
+                            }
+                        }
+
+                        <span class="text">@Model.Name</span>
+                    </div>
+
+                    <div class="tf-breadcrumb-prev-next">
+                        <a href="javascript:void(0);" id="prevProduct" class="tf-breadcrumb-prev hover-tooltip center">
+                            <i class="icon icon-arrow-left"></i>
+                        </a>
+
+                        @if (Model.Category != null)
+                        {
+                            var categoryName = Model.Category.Name?.ToLower();
+                            string categoryAction = "";
+
+                            if (categoryName.Contains("women")) categoryAction = "WomenClothing";
+                            else if (categoryName.Contains("men")) categoryAction = "MenClothing";
+                            else if (categoryName.Contains("accessor")) categoryAction = "Accessories";
+
+                            if (!string.IsNullOrEmpty(categoryAction))
+                            {
+                                <a href="@Url.Action(categoryAction, "Home")" class="tf-breadcrumb-back hover-tooltip center">
+                                    <i class="icon icon-shop"></i>
+                                </a>
+                            }
+                            else
+                            {
+                                <a href="@Url.Action("Index", "Home")" class="tf-breadcrumb-back hover-tooltip center">
+                                    <i class="icon icon-shop"></i>
+                                </a>
+                            }
+                        }
+                        else
+                        {
+                            <a href="@Url.Action("Index", "Home")" class="tf-breadcrumb-back hover-tooltip center">
+                                <i class="icon icon-shop"></i>
+                            </a>
+                        }
+
+                        <a href="javascript:void(0);" id="nextProduct" class="tf-breadcrumb-next hover-tooltip center">
+                            <i class="icon icon-arrow-right"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!-- /Breadcrumb -->
+        <!-- Product Detail Section -->
+        <section class="flat-spacing-4 pt_0" id="product-detail-section">
+            <div class="tf-main-product section-image-zoom">
+                <div class="container">
+                    <div class="row" id="product-container">
+                        <!-- Product details dynamically injected by JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Sticky Add To Cart Bar -->
+            <div class="tf-sticky-btn-atc" id="sticky-cart-bar" style="display:none;">
+                <div class="container">
+                    <div class="tf-height-observer w-100 d-flex align-items-center">
+                        <div class="tf-sticky-atc-product d-flex align-items-center">
+                            <div class="tf-sticky-atc-img">
+                                <img id="sticky-img" class="lazyloaded" src="" alt="">
+                            </div>
+                            <div class="tf-sticky-atc-title fw-5 d-xl-block d-none" id="sticky-title"></div>
+                        </div>
+                        <div class="tf-sticky-atc-infos">
+                            <form>
+                                <div class="tf-sticky-atc-variant-price d-flex justify-content-center align-items-center">
+                                    <span id="sticky-price" class="fw-bold fs-4"></span>
+                                </div>
+                                <div class="tf-sticky-atc-btns">
+                                    <div class="tf-product-info-quantity">
+                                        <div class="wg-quantity">
+                                            <span class="btn-quantity minus-btn">-</span>
+                                            <input type="text" name="number" value="1">
+                                            <span class="btn-quantity plus-btn">+</span>
+                                        </div>
+                                    </div>
+                                    <a href="javascript:void(0);"
+                                       class="tf-btn btn-fill radius-3 justify-content-center fw-6 fs-14 flex-grow-1 animate-hover-btn btn-add-to-cart"
+                                       data-product-id="@Model.Id">
+                                        <span>Add to cart</span>
+                                    </a>
+
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Delivery Modal -->
+        <div class="modal modalCentered fade modalDemo tf-product-modal modal-part-content" id="delivery_return">
+            <div class="modal-dialog modal-dialog-centered">
+                <div class="modal-content">
+                    <div class="header">
+                        <div class="demo-title">Shipping & Delivery</div>
+                        <span class="icon-close icon-close-popup" data-bs-dismiss="modal"></span>
+                    </div>
+                    <div class="overflow-y-auto">
+                        <div class="tf-product-popup-delivery">
+                            <div class="title">Delivery</div>
+                            <p>All orders shipped with UPS Express.</p>
+                            <p>Always free shipping for orders over US $250.</p>
+                            <p>All orders are shipped with a UPS tracking number.</p>
+                        </div>
+                        <div class="tf-product-popup-delivery">
+                            <div class="title">Returns</div>
+                            <p>Items returned within 14 days of shipment date will be eligible for a full refund or store credit.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Go to Top -->
+        <div class="progress-wrap">
+            <svg class="progress-circle svg-content" width="100%" height="100%" viewBox="-1 -1 102 102">
+                <path d="M50,1 a49,49 0 0,1 0,98 a49,49 0 0,1 0,-98"></path>
+            </svg>
+        </div>
+
+    </div>
+
+   
+</body>
+
+<!-- ✅ JS: Dynamic Product Loader -->
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const productId = '@Model.Id';
+        const container = document.getElementById("product-container");
+        const stickyBar = document.getElementById("sticky-cart-bar");
+        const stickyImg = document.getElementById("sticky-img");
+        const stickyTitle = document.getElementById("sticky-title");
+        const stickyPrice = document.getElementById("sticky-price");
+
+        let basePrice = 0;
+        let qty = 1;
+
+        /* ======================
+           LOAD PRODUCT
+        ====================== */
+       fetch(`/Home/GetProductById?id=${productId}`)
+            .then(response => response.json())
+            .then(product => {
+                const basePrice = product.price;
+
+                // Inject full HTML with all buttons (wishlist, compare, payment, etc.)
+                container.innerHTML = `
+                    <div class="col-md-6">
+                        <div class="tf-product-media-wrap sticky-top">
+                            <div class="tf-product-media-main text-center">
+                                <img class="img-fluid rounded-3" src="${product.imageUrl}" alt="${product.name}">
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="tf-product-info-wrap position-relative">
+                            <div class="tf-product-info-title mb-3">
+                                <h2 class="fw-bold">${product.name}</h2>
+                            </div>
+                            <div class="tf-product-info-price mb-3">
+                                <div class="price-on-sale fs-4 text-primary">$${basePrice.toFixed(2)}</div>
+                            </div>
+                            <div class="tf-product-description mb-3">
+                                <p>${product.description || "No description available."}</p>
+                            </div>
+
+                            <div class="tf-product-info-meta mb-3">
+                                <p><strong>Category:</strong> ${product.categoryName || "N/A"}</p>
+                                <p><strong>Brand:</strong> ${product.brandName || "N/A"}</p>
+                                <p><strong>Availability:</strong> ${product.stockQuantity > 0 ? "In Stock" : "Out of Stock"}</p>
+                            </div>
+
+                            <div class="tf-product-info-quantity mb-3">
+                                <label class="fw-6">Quantity</label>
+                                <div class="wg-quantity">
+                                    <span class="btn-quantity minus-btn">-</span>
+                                    <input type="text" name="number" value="1" id="main-quantity" />
+                                    <span class="btn-quantity plus-btn">+</span>
+                                </div>
+                            </div>
+
+                            <div class="tf-product-info-buy-button">
+                                <form>
+                                    <a href="javascript:void(0);" class="tf-btn btn-fill justify-content-center fw-6 fs-16 flex-grow-1 animate-hover-btn btn-add-to-cart" data-base-price="${basePrice}">
+                                        <span>Add to cart -&nbsp;</span>
+                                        <span class="tf-qty-price">$${basePrice.toFixed(2)}</span>
+                                    </a>
+
+                                    <a href="javascript:void(0);" class="tf-product-btn-wishlist hover-tooltip box-icon bg_white wishlist btn-icon-action">
+                                        <span class="icon icon-heart"></span>
+                                        <span class="tooltip">Add to Wishlist</span>
+                                        <span class="icon icon-delete"></span>
+                                    </a>
+
+                                    <a href="javascript:void(0);" class="tf-product-btn-wishlist hover-tooltip box-icon bg_white compare btn-icon-action">
+                                        <span class="icon icon-compare"></span>
+                                        <span class="tooltip">Add to Compare</span>
+                                        <span class="icon icon-check"></span>
+                                    </a>
+
+                                    <div class="w-100 mt-2">
+                                        <a href="javascript:void(0);" class="btns-full">
+                                            Buy with <img src="/images/payments/paypal.png" alt="PayPal">
+                                        </a>
+                                        <a href="javascript:void(0);" class="payment-more-option">More payment options</a>
+                                    </div>
+                                </form>
+                            </div>
+
+                            <div class="mt-3">
+                                <a href="#" class="tf-btn btn-line">Buy Now <i class="icon icon-arrow1-top-left"></i></a>
+                            </div>
+                        </div>
+                    </div>
+                `;
+
+
+                stickyImg.src = product.imageUrl;
+                stickyTitle.textContent = product.name;
+                stickyBar.style.display = "block";
+
+                updateUI();
+            });
+
+        /* ======================
+           SINGLE SYNC FUNCTION
+        ====================== */
+        function updateUI() {
+            qty = Math.max(1, qty);
+
+            const mainQty = document.getElementById("mainQty");
+            const stickyQty = stickyBar.querySelector("input[name='number']");
+            const pagePrice = document.getElementById("pagePrice");
+
+            if (mainQty) mainQty.value = qty;
+            if (stickyQty) stickyQty.value = qty;
+
+            const total = (basePrice * qty).toFixed(2);
+            pagePrice.textContent = `$${total}`;
+            stickyPrice.textContent = `$${total}`;
+        }
+
+        /* ======================
+           GLOBAL CLICK HANDLER
+           (ONLY ONCE)
+        ====================== */
+        document.body.addEventListener("click", function (e) {
+
+            /* + BUTTON */
+            if (e.target.classList.contains("plus-btn")) {
+                e.preventDefault();
+                qty += 1;
+                updateUI();
+            }
+
+            /* - BUTTON */
+            if (e.target.classList.contains("minus-btn")) {
+                e.preventDefault();
+                qty -= 1;
+                updateUI();
+            }
+
+            /* ADD TO CART (PAGE + STICKY) */
+            if (e.target.closest(".btn-add-to-cart")) {
+                e.preventDefault();
+
+                fetch("@Url.Action("AddToCart", "Home")", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: `productId=${productId}&quantity=${qty}`
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert(`🛒 Added ${qty} item(s)`);
+                    }
+                });
+            }
+        });
+
+        /* ======================
+           INPUT TYPING (SYNC)
+        ====================== */
+        document.body.addEventListener("input", function (e) {
+            if (e.target.id === "mainQty" || e.target.name === "number") {
+                qty = parseInt(e.target.value) || 1;
+                updateUI();
+            }
+        });
+
+    });
+</script>
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        document.body.addEventListener("click", function (e) {
+            const btn = e.target.closest(".btn-add-to-cart");
+            if (!btn) return;
+
+            e.preventDefault();
+
+            const productId = btn.dataset.productId;
+            const qtyInput = document.getElementById("main-quantity");
+            const quantity = Math.max(1, parseInt(qtyInput.value) || 1);
+
+            // STEP 1: Add product to cart
+            fetch("@Url.Action("AddToCart", "Home")", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/x-www-form-urlencoded",
+                    "X-Requested-With": "XMLHttpRequest"
+                },
+                body: `productId=${productId}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (!data.success) {
+                    alert("⚠️ " + data.message);
+                    return;
+                }
+
+                // STEP 2: Update quantity
+                return fetch("@Url.Action("UpdateQuantity", "Home")", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: `productId=${productId}&quantity=${quantity}`
+                });
+            })
+            .then(res => res?.json())
+            .then(data => {
+                if (data?.success) {
+                    alert(`🛒 Added ${quantity} item(s) to cart`);
+                    updateCartBadge();
+                }
+            })
+            .catch(err => console.error("Add to cart error:", err));
+        });
+
+        // 🔄 Update cart badge
+        function updateCartBadge() {
+            fetch("@Url.Action("GetCartCount", "Home")")
+                .then(res => res.json())
+                .then(data => {
+                    const badge = document.querySelector(".cart-count");
+                    if (badge) badge.textContent = data.count;
+                });
+        }
+
+    });
+</script>
+
+
+
+
+<!-- ✅ Wishlist + Compare Styling -->
+<style>
+    .tf-product-btn-wishlist,
+    .tf-product-btn-compare {
+        width: 49px;
+        height: 49px;
+        flex-shrink: 0;
+        border-radius: 3px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid var(--line);
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+        .tf-product-btn-wishlist .icon,
+        .tf-product-btn-compare .icon {
+            font-size: 18px;
+            color: var(--main);
+        }
+
+        .tf-product-btn-wishlist:hover,
+        .tf-product-btn-compare:hover {
+            border-color: var(--main);
+        }
+
+        .tf-product-btn-wishlist .tooltip,
+        .tf-product-btn-compare .tooltip {
+            top: -100%;
+            margin-top: 5px;
+        }
+
+            .tf-product-btn-wishlist .tooltip::before,
+            .tf-product-btn-compare .tooltip::before {
+                top: unset;
+                bottom: -4px;
+            }
+</style>

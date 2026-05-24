@@ -1,0 +1,162 @@
+﻿@model EcomSaaS.Models.ViewModels.ReportViewModel
+
+@{
+    ViewData["Title"] = "Reports";
+    Layout = "_AdminLayout";
+}
+
+<!-- ========================
+    Start Page Content
+========================= -->
+<!-- Page Header -->
+<div class="d-flex d-block align-items-center justify-content-between flex-wrap gap-3 mb-3">
+    <div>
+        <h6>Reports</h6>
+    </div>
+</div>
+
+<!-- ========================
+    SUMMARY CARDS (COLORFUL)
+========================= -->
+<div class="row">
+
+    <!-- Total Orders -->
+    <div class="col-md-3 d-flex">
+        <div class="card flex-fill overflow-hidden z-1">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between border-bottom mb-2 pb-2">
+                    <div>
+                        <p class="mb-1">Total Orders</p>
+                        <h6 class="fs-16 fw-semibold">@Model.TotalOrders</h6>
+                    </div>
+                    <span class="avatar avatar-lg bg-primary-subtle text-primary avatar-rounded">
+                        <i class="isax isax-shopping-cart fs-18"></i>
+                    </span>
+                </div>
+                <span class="badge badge-soft-primary">Overall Orders</span>
+            </div>
+            <div class="position-absolute end-0 bottom-0 z-n1">
+                <img src="~/theme/img/bg/card-bg-01.svg" alt="">
+            </div>
+        </div>
+    </div>
+
+    <!-- Total Revenue -->
+    <div class="col-md-3 d-flex">
+        <div class="card flex-fill overflow-hidden z-1">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between border-bottom mb-2 pb-2">
+                    <div>
+                        <p class="mb-1">Total Revenue</p>
+                        <h6 class="fs-16 fw-semibold">$@Model.TotalAmount</h6>
+                    </div>
+                    <span class="avatar avatar-lg bg-success-subtle text-success avatar-rounded">
+                        <i class="isax isax-dollar-circle fs-18"></i>
+                    </span>
+                </div>
+                <span class="badge badge-soft-success">All Time</span>
+            </div>
+            <div class="position-absolute end-0 bottom-0 z-n1">
+                <img src="~/theme/img/bg/card-bg-02.svg" alt="">
+            </div>
+        </div>
+    </div>
+
+    <!-- Pending Orders -->
+    <div class="col-md-3 d-flex">
+        <div class="card flex-fill overflow-hidden z-1">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between border-bottom mb-2 pb-2">
+                    <div>
+                        <p class="mb-1">Pending Orders</p>
+                        <h6 class="fs-16 fw-semibold">@Model.PendingOrders</h6>
+                    </div>
+                    <span class="avatar avatar-lg bg-warning-subtle text-warning avatar-rounded">
+                        <i class="isax isax-clock fs-18"></i>
+                    </span>
+                </div>
+                <span class="badge badge-soft-warning">Awaiting</span>
+            </div>
+            <div class="position-absolute end-0 bottom-0 z-n1">
+                <img src="~/theme/img/bg/card-bg-03.svg" alt="">
+            </div>
+        </div>
+    </div>
+
+    <!-- Completed Orders -->
+    <div class="col-md-3 d-flex">
+        <div class="card flex-fill overflow-hidden z-1">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between border-bottom mb-2 pb-2">
+                    <div>
+                        <p class="mb-1">Completed Orders</p>
+                        <h6 class="fs-16 fw-semibold">@Model.CompletedOrders</h6>
+                    </div>
+                    <span class="avatar avatar-lg bg-info-subtle text-info avatar-rounded">
+                        <i class="isax isax-tick-circle fs-18"></i>
+                    </span>
+                </div>
+                <span class="badge badge-soft-info">Successful</span>
+            </div>
+            <div class="position-absolute end-0 bottom-0 z-n1">
+                <img src="~/theme/img/bg/card-bg-04.svg" alt="">
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<!-- ========================
+    MONTHLY REPORT TABLE
+========================= -->
+<div class="row mt-3">
+    <div class="col-md-12">
+        <div class="card">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <h6 class="mb-0">Monthly Revenue Report</h6>
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-nowrap table-hover mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Month</th>
+                                <th>Total Revenue</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @if (Model.MonthlyReports.Any())
+                            {
+                                foreach (var item in Model.MonthlyReports)
+                                {
+                                    <tr>
+                                        <td>@item.Month</td>
+                                        <td>
+                                            <span class="fw-semibold text-success">
+                                                $@item.Total
+                                            </span>
+                                        </td>
+                                    </tr>
+                                }
+                            }
+                            else
+                            {
+                                <tr>
+                                    <td colspan="2" class="text-center text-muted py-4">
+                                        No report data available
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ========================
+    End Page Content
+========================= -->

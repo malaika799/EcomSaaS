@@ -1,0 +1,123 @@
+﻿@model EcomSaaS.Models.Category
+
+@{
+    ViewData["Title"] = "Create Category";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+    .form-control {
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+    }
+
+    /* Buttons */
+    .form-actions {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-start;
+        gap: 10px;
+    }
+
+    .btn {
+        padding: 8px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        border: none;
+    }
+
+    .btn-save {
+        background: #7c3aed; /* purple */
+        color: #fff;
+    }
+
+    .btn-cancel {
+        background: #374151; /* dark gray */
+        color: #fff;
+    }
+</style>
+
+<div class="card">
+    <h2>Create Category</h2>
+
+    <!-- ✅ added enctype for file upload -->
+    <form asp-action="Create" method="post" enctype="multipart/form-data">
+
+        <!-- Row 1: Name + Slug -->
+        <div class="form-grid mb-3">
+            <div class="form-group">
+                <label asp-for="Name">Category Name *</label>
+                <input asp-for="Name" class="form-control" placeholder="Enter category name" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="Slug">Category Slug *</label>
+                <input asp-for="Slug" class="form-control" placeholder="Enter SEO-friendly URL" />
+                <small class="form-text text-muted">
+                    Example: "category-name" or "new-products"
+                </small>
+                <span asp-validation-for="Slug" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Row 2: Description -->
+        <div class="form-group mb-3">
+            <label asp-for="Description">Category Description</label>
+            <textarea asp-for="Description" class="form-control" placeholder="Provide a brief description of the category"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <!-- ✅ Row 3: Category Image -->
+        <div class="form-group mb-3">
+            <label for="CategoryImage">Category Image</label>
+            <input type="file" id="CategoryImage" name="CategoryImage" class="form-control" accept="image/*" />
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions">
+            <button type="submit" class="btn btn-save">💾 Save</button>
+            <a asp-action="Index" class="btn btn-cancel">⬅ Back </a>
+        </div>
+    </form>
+</div>

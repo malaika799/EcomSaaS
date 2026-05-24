@@ -1,0 +1,125 @@
+﻿@model IEnumerable<EcomSaaS.Models.Category>
+
+@{
+    ViewData["Title"] = "Categories";
+    Layout = "_AdminLayout";
+}
+<style>
+    /* ✅ Fix dropdown width so arrow doesn’t overlap */
+    .dataTables_length select {
+        min-width: 70px; /* enough for 2-digit numbers */
+        padding-right: 1.5rem; /* space for dropdown arrow */
+    }
+</style>
+
+<div class="card shadow-sm p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="fw-bold mb-0">@ViewData["Title"]</h4>
+        <a asp-action="Create" class="btn btn-sm btn-primary px-3">
+            <i class="ti ti-plus me-1"></i> New Category
+        </a>
+    </div>
+
+    <!-- ✅ Custom search bar under button, right-aligned -->
+    <div class="d-flex justify-content-end mb-3">
+        <div id="customSearch" class="input-group" style="max-width: 250px;">
+            <input type="text" class="form-control form-control-sm" placeholder="Search Categories..." />
+            <span class="input-group-text">
+                <i class="ti ti-search"></i>
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="categoriesTable" class="table table-striped table-hover align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Image</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Created At</th>
+                    <th>Status</th>
+                    <th style="width: 180px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Select((value, index) => new { value, index }))
+                {
+                    <tr>
+                        <td>@(item.index + 1)</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.value.ImageUrl))
+                            {
+                                <img src="@item.value.ImageUrl" width="80" height="80" class="img-thumbnail" />
+                            }
+                        </td>
+                        <td>@item.value.Name</td>
+                        <td>@item.value.Description</td>
+                        <td>@item.value.CreatedAt.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            @if (item.value.IsActive)
+                            {
+                                <span class="badge bg-primary">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a asp-action="Edit" asp-route-id="@item.value.Id" class="btn btn-outline-warning">
+                                    <i class="ti ti-pencil"></i>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.value.Id" class="btn btn-outline-info" data-toggle="tooltip" data-placement="top" title="View Details">
+                                    <i class="ti ti-eye"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.value.Id" class="btn btn-outline-danger">
+                                    <i class="ti ti-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- DataTables CSS & JS (CDN) -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#categoriesTable').DataTable({
+                paging: true,
+                searching: true, // keep searching enabled
+                ordering: true,
+                lengthMenu: [5, 10, 25, 50],
+                pageLength: 10,
+                language: {
+                    search: "", // ❌ disable default search input label
+                    searchPlaceholder: "Search Categories...",
+                    paginate: {
+                        previous: '←',
+                        next: '→'
+                    },
+                    lengthMenu: "Rows per page: _MENU_ Entries"
+                },
+                // ✅ remove default search bar from DataTables
+                dom: '<"top"t><"d-flex justify-content-between align-items-center mt-2 mb-2"l p>'
+            });
+
+            // ✅ Custom search input connected to DataTables
+            $('#customSearch input').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+        });
+    </script>
+}
+

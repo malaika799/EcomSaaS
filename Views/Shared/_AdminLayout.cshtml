@@ -1,0 +1,1019 @@
+﻿@using Microsoft.AspNetCore.Identity
+@inject UserManager<EcomSaaS.Models.ApplicationUser> UserManager
+@using EcomSaaS.Data
+@inject AppDbContext _context
+
+@{
+	var settings = _context.DefaultSettings.FirstOrDefault();
+}
+@{
+	var currentUser = await UserManager.GetUserAsync(User);
+	var profileImage = currentUser?.ProfileImage ?? "/theme/img/profiles/avatar-01.jpg";
+	// Combine first and last name, fallback to "Administrator"
+	var fullName = string.Empty;
+	if (!string.IsNullOrWhiteSpace(currentUser?.FirstName) || !string.IsNullOrWhiteSpace(currentUser?.LastName))
+	{
+		fullName = $"{currentUser?.FirstName} {currentUser?.LastName}".Trim();
+	}
+	else
+	{
+		fullName = "Administrator";
+	}
+}
+
+<!DOCTYPE html>
+
+<html lang="en">
+	<head>
+		<!-- Meta Tags -->
+		<meta charset="utf-8">
+		<meta http-equiv="X-UA-Compatible" content="IE=edge">
+		<title>@settings?.CompanyName</title>
+		<meta name="viewport" content="width=device-width, initial-scale=1.0">
+		<meta name="description" content="Kanakku is a Sales, Invoices & Accounts Admin template for Accountant or Companies/Offices with various features for all your needs. Try Demo and Buy Now.">
+		<meta name="keywords" content="admin, estimates, bootstrap, business, corporate, creative, management, minimal, modern, accounts, invoice, html5, responsive, CRM, Projects">
+		<meta name="author" content="Dreams Technologies">
+		<!-- Moment.js -->
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/moment.js/2.29.4/moment.min.js"></script>
+
+		<!-- Date Range Picker -->
+		<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css">
+		<script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"></script>
+		<!-- Favicon and Touch Icons -->
+		<link rel="shortcut icon" href="@(settings?.CompanyLogo ?? "~/images/logo/favicon.png")">
+		<link rel="apple-touch-icon-precomposed" href="@(settings?.CompanyLogo ?? "~/images/logo/favicon.png")">
+
+
+		<!-- Theme Script js -->
+		<script src="~/theme/js~/theme-script.js" type="6b243813d3da5a613e8cb895-text/javascript"></script>
+
+		<!-- Bootstrap CSS -->
+		<link rel="stylesheet" href="~/theme/css/bootstrap.min.css">
+
+		<!-- Tabler Icon CSS -->
+		<link rel="stylesheet" href="~/theme/plugins/tabler-icons/tabler-icons.min.css">
+
+		<!-- Daterangepikcer CSS -->
+		<link rel="stylesheet" href="~/theme/plugins/daterangepicker/daterangepicker.css">
+
+		<!-- Datetimepicker CSS -->
+		<link rel="stylesheet" href="~/theme/css/bootstrap-datetimepicker.min.css">
+
+		<!-- Fontawesome CSS -->
+		<link rel="stylesheet" href="~/theme/plugins/fontawesome/css/fontawesome.min.css">
+		<link rel="stylesheet" href="~/theme/plugins/fontawesome/css/all.min.css">
+
+		<!-- Tabler Icon CSS -->
+		<link rel="stylesheet" href="~/theme/plugins/tabler-icons/tabler-icons.min.css">
+
+		<!-- Simplebar CSS -->
+		<link rel="stylesheet" href="~/theme/plugins/simplebar/simplebar.min.css">
+
+		<!-- Iconsax CSS -->
+		<link rel="stylesheet" href="~/theme/css/iconsax.css" />
+
+
+		<!-- Main CSS -->
+		<link rel="stylesheet" href="~/theme/css/style.css">
+		<!-- Toastr CSS -->
+		<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css" />
+
+		<!-- jQuery (required for toastr) -->
+		<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+		<!-- Toastr JS -->
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
+
+
+	</head>
+	<style>
+		.avatar-sm {
+			width: 46px;
+			height: 46px;
+		}
+
+		.avatar-title {
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			font-weight: 600;
+		}
+
+		.notification-item.clicked {
+			background-color: #e8f4ff !important;
+			transition: background-color 0.4s ease;
+		}
+
+		@@keyframes pulse {
+			0%
+
+		{
+			transform: scale(1);
+		}
+
+		50% {
+			transform: scale(1.08);
+		}
+
+		100% {
+			transform: scale(1);
+		}
+
+		}
+
+		.notification-item.unread {
+			animation: pulse 1.5s infinite;
+		}
+	</style>
+
+
+	<body>
+
+		<!-- Begin Wrapper -->
+		<div class="main-wrapper">
+
+			<!-- Topbar Start -->
+			<div class="header">
+				<div class="main-header">
+
+					<!-- Logo -->
+					<div class="header-left">
+						<a href="index.html" class="logo">
+							<img src="@(settings?.CompanyLogo ?? "~/theme/img/logo.svg")" alt="Logo">
+						</a>
+
+						<a href="index.html" class="dark-logo">
+							<img src="@(settings?.CompanyLogo ?? "~/theme/img/logo-white.svg")" alt="Logo">
+						</a>
+					</div>
+
+					<!-- Sidebar Menu Toggle Button -->
+					<a id="mobile_btn" class="mobile_btn" href="index.html#sidebar">
+						<span class="bar-icon">
+							<span></span>
+							<span></span>
+							<span></span>
+						</span>
+					</a>
+
+					<div class="header-user">
+						<div class="nav user-menu nav-list">
+							<div class="me-auto d-flex align-items-center" id="header-search">
+
+								<!-- Add -->
+								<div class="dropdown me-3">
+									<a class="btn btn-primary bg-gradient btn-xs btn-icon rounded-circle d-flex align-items-center justify-content-center" data-bs-toggle="dropdown" href="javascript:void(0);" role="button">
+										<i class="isax isax-add text-white"></i>
+									</a>
+									<ul class="dropdown-menu dropdown-menu-start p-2">
+										<li>
+											<a  class="dropdown-item d-flex align-items-center">
+												<i class="isax isax-document-text-1 me-2"></i>Invoice
+											</a>
+										</li>
+										<li>
+											<a href="expenses.html" class="dropdown-item d-flex align-items-center">
+												<i class="isax isax-money-send me-2"></i>Expense
+											</a>
+										</li>
+										<li>
+											<a href="add-credit-notes.html" class="dropdown-item d-flex align-items-center">
+												<i class="isax isax-money-add me-2"></i>Credit Notes
+											</a>
+										</li>
+										<li>
+											<a href="add-debit-notes.html" class="dropdown-item d-flex align-items-center">
+												<i class="isax isax-money-recive me-2"></i>Debit Notes
+											</a>
+										</li>
+										<li>
+											<a href="add-purchases-orders.html" class="dropdown-item d-flex align-items-center">
+												<i class="isax isax-document me-2"></i>Purchase Order
+											</a>
+										</li>
+										<li>
+											<a href="add-quotation.html" class="dropdown-item d-flex align-items-center">
+												<i class="isax isax-document-download me-2"></i>Quotation
+											</a>
+										</li>
+										<li>
+											<a href="add-delivery-challan.html" class="dropdown-item d-flex align-items-center">
+												<i class="isax isax-document-forward me-2"></i>Delivery Challan
+											</a>
+										</li>
+									</ul>
+								</div>
+
+
+								<!-- Breadcrumb -->
+								<nav aria-label="breadcrumb">
+									<ol class="breadcrumb breadcrumb-divide mb-0">
+										<li class="breadcrumb-item d-flex align-items-center">
+											<a asp-controller="Admin" asp-action="Dashboard">
+												<i class="isax isax-home-2 me-1"></i>Home
+											</a>
+										</li>
+										<li class="breadcrumb-item d-flex align-items-center">
+											<a asp-controller="Admin" asp-action="Dashboard">Dashboard</a>
+										</li>
+									</ol>
+								</nav>
+
+
+							</div>
+
+							<div class="d-flex align-items-center">
+
+								<!-- Search -->
+								<div class="input-icon-end position-relative me-2">
+									<input type="text" class="form-control" placeholder="Search">
+									<span class="input-icon-addon">
+										<i class="isax isax-search-normal"></i>
+									</span>
+								</div>
+								<!-- /Search -->
+								<!-- Language Dropdown -->
+								<div class="nav-item dropdown has-arrow flag-nav me-2">
+									<a class="btn btn-menubar" data-bs-toggle="dropdown" href="javascript:void(0);" role="button">
+										<img src="~/theme/img/flags/us.svg" alt="Language" class="img-fluid">
+									</a>
+									<ul class="dropdown-menu p-2">
+
+										<!-- item-->
+										<li>
+											<a href="javascript:void(0);" class="dropdown-item">
+												<img src="~/theme/img/flags/us.svg" alt="flag" class="me-2">English
+											</a>
+										</li>
+
+										<!-- item-->
+										<li>
+											<a href="javascript:void(0);" class="dropdown-item">
+												<img src="~/theme/img/flags/de.svg" alt="flag" class="me-2">German
+											</a>
+										</li>
+
+										<!-- item-->
+										<li>
+											<a href="javascript:void(0);" class="dropdown-item">
+												<img src="~/theme/img/flags/fr.svg" alt="flag" class="me-2">French
+											</a>
+										</li>
+
+										<!-- item-->
+										<li>
+											<a href="javascript:void(0);" class="dropdown-item">
+												<img src="~/theme/img/flags/ae.svg" alt="flag" class="me-2">Arabic
+											</a>
+										</li>
+
+									</ul>
+								</div>
+
+							
+
+								<!-- Notification -->
+								<div class="notification_item me-2">
+									<a href="javascript:void(0)"
+									   class="btn btn-menubar position-relative"
+									   id="notification_popup"
+									   data-bs-toggle="dropdown"
+									   data-bs-auto-close="outside">
+
+										<i class="isax isax-notification-bing5"></i>
+
+										<!-- Unread Count -->
+										<span id="notification-count"
+											  class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-success"
+											  style="display:none;">
+										</span>
+									</a>
+
+									<div class="dropdown-menu p-0 dropdown-menu-end dropdown-menu-lg" style="min-height:300px;">
+
+										<!-- Header -->
+										<div class="p-2 border-bottom">
+											<div class="d-flex align-items-center justify-content-between">
+
+												<h6 class="m-0 fs-16 fw-semibold">Notifications</h6>
+
+												<!-- Settings dropdown -->
+												<div class="dropdown">
+													<a href="javascript:void(0)"
+													   class="text-muted"
+													   data-bs-toggle="dropdown"
+													   aria-expanded="false">
+														<i class="isax isax-setting-2 fs-18"></i>
+													</a>
+
+													<ul class="dropdown-menu dropdown-menu-end shadow-sm">
+														<li>
+															<a class="dropdown-item" href="javascript:void(0)" onclick="markAllRead()">
+																<i class="isax isax-eye me-2"></i> Mark all as read
+															</a>
+														</li>
+														<li>
+															<a class="dropdown-item text-danger" href="javascript:void(0)" onclick="deleteAllNotifications()">
+																<i class="isax isax-trash me-2"></i> Delete all
+															</a>
+														</li>
+													</ul>
+												</div>
+
+											</div>
+										</div>
+
+
+										<!-- Dynamic Notification Body -->
+										<div id="notification-list"
+											 class="notification-body position-relative z-2 rounded-0"
+											 style="max-height:320px; overflow-y:auto;">
+
+											<div class="p-3 text-muted text-center">Loading...</div>
+										</div>
+
+										<!-- View All -->
+										<div class="p-2 rounded-bottom border-top text-center">
+											<a href="/Admin/Notifications" class="fw-medium fs-14">
+												View All
+											</a>
+										</div>
+
+									</div>
+								</div>
+
+
+								<!-- Light/Dark Mode Button -->
+								<div class="me-2 theme-item">
+									<a href="javascript:void(0);" id="dark-mode-toggle" class="theme-toggle btn btn-menubar">
+										<i class="isax isax-moon"></i>
+									</a>
+									<a href="javascript:void(0);" id="light-mode-toggle" class="theme-toggle btn btn-menubar">
+										<i class="isax isax-sun-1"></i>
+									</a>
+								</div>
+
+								<!-- User Dropdown -->
+								<div class="dropdown profile-dropdown">
+									<a href="javascript:void(0);" class="dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+										<span class="avatar online">
+											<img src="@profileImage" alt="Img" class="img-fluid rounded-circle">
+										</span>
+									</a>
+									<div class="dropdown-menu p-2">
+										<div class="d-flex align-items-center bg-light rounded-1 p-2 mb-2">
+											<span class="avatar avatar-lg me-2">
+												<img src="@profileImage" alt="Img" class="img-fluid rounded-circle">
+											</span>
+											<div>
+												<h6 class="fs-14 fw-medium mb-1">@fullName</h6>
+												<p class="fs-13">Administrator</p>
+											</div>
+
+										</div>
+
+										<!-- Profile Settings -->
+										<a class="dropdown-item d-flex align-items-center" asp-controller="Admin" asp-action="Settings">
+											<i class="isax isax-profile-circle me-2"></i>Profile Settings
+										</a>
+
+										<!-- Item-->
+										<a class="dropdown-item d-flex align-items-center" href="#">
+											<i class="isax isax-document-text me-2"></i>Reports
+										</a>
+
+										<!-- Item-->
+										<div class="form-check form-switch form-check-reverse d-flex align-items-center justify-content-between dropdown-item mb-0">
+											<label class="form-check-label" for="notify"><i class="isax isax-notification me-2"></i>Notifications</label>
+											<input class="form-check-input" type="checkbox" role="switch" id="notify">
+										</div>
+
+										<hr class="dropdown-divider my-2">
+
+									
+										<!-- Item-->
+										<a class="dropdown-item logout d-flex align-items-center" asp-controller="Admin" asp-action="Logout">
+											<i class="isax isax-logout me-2"></i>Sign Out
+										</a>
+
+									</div>
+								</div>
+
+							</div>
+						</div>
+					</div>
+
+					<!-- Mobile Menu -->
+					<div class="dropdown mobile-user-menu profile-dropdown">
+						<a href="javascript:void(0);" class="dropdown-toggle d-flex align-items-center" data-bs-toggle="dropdown" data-bs-auto-close="outside">
+							<span class="avatar online">
+								<img src="@profileImage" alt="Img" class="img-fluid rounded-circle">
+							</span>
+						</a>
+						<div class="dropdown-menu p-2 mt-0">
+							<a class="dropdown-item d-flex align-items-center" asp-controller="Admin" asp-action="Settings">
+								<i class="isax isax-profile-circle me-2"></i>Profile Settings
+							</a>
+
+							<!-- Item-->
+							<a class="dropdown-item d-flex align-items-center" href="#">
+								<i class="isax isax-document-text me-2"></i>Reports
+							</a>
+							<a class="dropdown-item d-flex justify-content-between align-items-center">
+								<label class="form-check-label" for="notify">
+									<i class="isax isax-notification me-2"></i>Notifications
+								</label>
+								<div class="form-check form-switch">
+									<input class="form-check-input" type="checkbox" role="switch" id="notify">
+								</div>
+							</a>
+
+							<hr class="dropdown-divider my-2">
+
+
+							<a class="dropdown-item logout d-flex align-items-center"
+							   asp-controller="Admin" asp-action="Logout"
+							   style="color: red;">
+								<i class="isax isax-logout me-2"></i>Sign Out
+							</a>
+
+						</div>
+					</div>
+					<!-- /Mobile Menu -->
+
+				</div>
+			</div>
+			<!-- Topbar End -->
+			<!-- Sidenav Menu Start -->
+			<div class="two-col-sidebar" id="two-col-sidebar">
+				<div class="twocol-mini">
+
+					<!-- Add -->
+					<div class="dropdown">
+						<a class="btn btn-primary bg-gradient btn-sm btn-icon rounded-circle d-flex align-items-center justify-content-center" data-bs-toggle="dropdown" href="javascript:void(0);" role="button" data-bs-display="static" data-bs-reference="parent">
+							<i class="isax isax-add"></i>
+						</a>
+						<ul class="dropdown-menu dropdown-menu-start">
+							<li>
+								<a asp-controller="Admin" asp-action="InvoiceForm" class="dropdown-item d-flex align-items-center">
+									<i class="isax isax-document-text-1 me-2"></i>Invoice
+								</a>
+							</li>
+
+							<li>
+								<a asp-controller="Product" asp-action="Create" class="dropdown-item d-flex align-items-center">
+									<i class="isax isax-box me-2"></i>Product
+								</a>
+							</li>
+
+							<li>
+								<a asp-controller="Customer" asp-action="Create" class="dropdown-item d-flex align-items-center">
+									<i class="isax isax-profile-2user me-2"></i>Customer
+								</a>
+							</li>
+
+							<li>
+								<a asp-controller="Category" asp-action="Create" class="dropdown-item d-flex align-items-center">
+									<i class="isax isax-category me-2"></i>Category
+								</a>
+							</li>
+
+							<li>
+								<a asp-controller="Brand" asp-action="Create" class="dropdown-item d-flex align-items-center">
+									<i class="isax isax-tag me-2"></i>Brand
+								</a>
+							</li>
+
+							<li>
+								<a asp-controller="Offer" asp-action="Create" class="dropdown-item d-flex align-items-center">
+									<i class="isax isax-discount-shape me-2"></i>Offer
+								</a>
+							</li>
+						</ul>
+					</div>
+					<!-- /Add -->
+
+					<ul class="menu-list">
+						<li>
+							<a asp-controller="Admin"
+							   asp-action="Settings"
+							   data-bs-toggle="tooltip"
+							   data-bs-placement="right"
+							   data-bs-title="Settings">
+								<i class="isax isax-setting-25"></i>
+							</a>
+						</li>
+
+						<li>
+							<a asp-controller="Admin"
+							   asp-action="Documentation"
+							   data-bs-toggle="tooltip"
+							   data-bs-placement="right"
+							   data-bs-title="Documentation">
+								<i class="isax isax-document-normal4"></i>
+							</a>
+						</li>
+
+						<li>
+							<a asp-controller="Admin"
+							   asp-action="Changelog"
+							   data-bs-toggle="tooltip"
+							   data-bs-placement="right"
+							   data-bs-title="Changelog">
+								<i class="isax isax-cloud-change5"></i>
+							</a>
+						</li>
+
+						<li>
+							<a asp-controller="Admin"
+							   asp-action="Logout"
+							   data-bs-toggle="tooltip"
+							   data-bs-placement="right"
+							   data-bs-title="Logout">
+								<i class="isax isax-login-15"></i>
+							</a>
+						</li>
+					</ul>
+
+				</div>
+				<div class="sidebar" id="sidebar-two">
+
+					<!-- Start Logo -->
+					<div class="sidebar-logo">
+						<a asp-controller="Admin"
+						   asp-action="Dashboard"
+						   class="logo logo-normal">
+							<img src="@(settings?.CompanyLogo ?? "~/images/logo/logo.svg")" alt="logo" class="logo" style="height:18px;">
+						</a>
+
+
+						<!-- Sidebar Hover Menu Toggle Button -->
+						<a id="toggle_btn" href="javascript:void(0);">
+							<i class="isax isax-menu-1"></i>
+						</a>
+					</div>
+					<!-- End Logo -->
+					<!-- Search -->
+					<div class="sidebar-search">
+						<div class="input-icon-end position-relative">
+							<input type="text" class="form-control" placeholder="Search">
+							<span class="input-icon-addon">
+								<i class="isax isax-search-normal"></i>
+							</span>
+						</div>
+					</div>
+					<!-- /Search -->
+					<!--- Sidenav Menu -->
+					<div class="sidebar-inner" data-simplebar>
+						<div id="sidebar-menu" class="sidebar-menu">
+							<ul>
+								<li class="menu-title"><span>Main</span></li>
+
+								<li>
+									<ul>
+										<li>
+											<a asp-controller="Admin"
+											   asp-action="Dashboard"
+											   class="active">
+												<i class="isax isax-element-45"></i>
+												<span>Dashboard</span>
+											</a>
+										</li>
+
+										<li>
+											<a asp-controller="Home" asp-action="Index">
+												<i class="isax isax-note-215"></i>
+												<span>Frontend</span>
+											</a>
+										</li>
+										
+									</ul>
+								</li>
+
+								<li class="menu-title"><span>Inventory & Sales</span></li>
+								<li>
+									<ul>
+										<li class="submenu">
+											<a href="javascript:void(0);">
+												<i class="isax isax-box5"></i><span>Product/Services</span>
+												<span class="menu-arrow"></span>
+											</a>
+											<ul>
+												<li><a asp-controller="Product" asp-action="Index">Products</a></li>
+												<li><a asp-controller="Category" asp-action="Index">Category</a></li>
+												<li><a asp-controller="Brand" asp-action="Index">Brands</a></li>
+												<li><a asp-controller="Offer" asp-action="Index">Offers</a></li>
+											
+											</ul>
+
+										</li>
+										@* <li>
+											<a href="javascript:void(0);">
+												<i class="isax isax-lifebuoy5"></i><span>Inventory</span>
+												<span class="menu-arrow"></span>
+											</a>
+										</li> *@
+										<li class="submenu">
+											<a href="javascript:void(0);">
+												<i class="isax isax-receipt-item"></i><span>Invoices</span>
+												<span class="menu-arrow"></span>
+											</a>
+											<ul>
+												<li><a asp-controller="Admin" asp-action="Invoices">Invoices</a></li>
+												<li><a asp-controller="Admin" asp-action="InvoiceForm">New Invoice </a></li>
+												
+											</ul>
+										</li>
+									
+										<li class="submenu">
+											<a href="javascript:void(0);">
+												<i class="isax isax-shopping-cart"></i>
+												<span>Orders</span>
+												<span class="menu-arrow"></span>
+											</a>
+											<ul>
+												<li><a asp-controller="Orders" asp-action="Index">All Orders</a></li>
+												<li><a asp-controller="Orders" asp-action="PendingOrders">Pending Orders</a></li>
+												<li><a asp-controller="Orders" asp-action="CompletedOrders">Completed Orders</a></li>
+											</ul>
+										</li>
+
+
+										<li class="submenu">
+											<a href="javascript:void(0);">
+												<i class="isax isax-profile-2user5"></i><span>Users</span>
+												<span class="menu-arrow"></span>
+											</a>
+											<ul>
+												<li><a asp-controller="Customer" asp-action="Index">Customers</a></li>
+											
+											</ul>
+										</li>
+
+									</ul>
+								</li>
+
+								<li class="menu-title"><span>Reports & Payments </span></li>
+								<li>
+									<ul>
+
+										<li>
+											<a asp-controller="Admin"
+											   asp-action="Reports">
+												<i class="isax isax-document-text-15"></i>
+												<span>Reports</span>
+											</a>
+										</li>
+
+										<li class="submenu">
+											<a href="javascript:void(0);">
+												<i class="isax isax-card"></i>
+												<span>Payments</span>
+												<span class="menu-arrow"></span>
+											</a>
+
+											<ul>
+												<li>
+													<a asp-controller="Admin" asp-action="Payments">
+														All Payments
+													</a>
+												</li>
+
+												<li>
+													<a asp-controller="StripeSettings" asp-action="Index">
+														Stripe Settings
+													</a>
+												</li>
+											</ul>
+										</li>
+
+									</ul>
+								</li>
+								<li class="menu-title"><span>Settings</span></li>
+								<li>
+									<ul>
+										<li>
+											<a asp-controller="DefaultSettings" asp-action="Index">
+												<i class="isax isax-setting-2"></i>
+												<span>Default Settings</span>
+											</a>
+										</li>
+										<li>
+											<a asp-controller="Slider" asp-action="Index">
+												<i class="isax isax-gallery"></i>
+												<span>Sliders</span>
+											</a>
+										</li>
+										<li>
+											<a asp-controller="Lookbook" asp-action="Index">
+												<i class="isax isax-image"></i>
+												<span>Lookbooks</span>
+											</a>
+										</li>
+										<li>
+											<a asp-controller="Testimonial" asp-action="Index">
+												<i class="isax isax-message-text"></i>
+												<span>Testimonials</span>
+											</a>
+										</li>
+										<li>
+											<a asp-controller="SiteFeature" asp-action="Index">
+												<i class="isax isax-star"></i>
+												<span>Site Features</span>
+											</a>
+										</li>
+										<li>
+											<a asp-controller="FooterLinks" asp-action="Index">
+												<i class="isax isax-link"></i>
+												<span>Footer Links</span>
+											</a>
+										</li>
+									
+									</ul>
+								</li>
+							</ul>
+						
+						</div>
+					</div>
+				</div>
+			</div>
+			<!-- Sidenav Menu End -->
+			<!-- Place this INSIDE .page-wrapper, AFTER the content div, BEFORE closing </div> of page-wrapper -->
+			<div class="page-wrapper">
+				<div class="content">
+					@RenderBody()
+				</div>
+
+				<!-- ✅ Admin Footer — now properly inside page-wrapper -->
+				<footer class="footer">
+					<div class="container-fluid">
+						<div class="d-flex align-items-center justify-content-between flex-wrap gap-2 py-3 border-top">
+							<div class="fs-14 text-muted">
+								@if (!string.IsNullOrEmpty(settings?.Footer))
+								{
+									@Html.Raw(settings.Footer)
+								}
+								else
+								{
+									<text>© @DateTime.Now.Year @settings?.CompanyName. All Rights Reserved</text>
+								}
+							</div>
+							@if (!string.IsNullOrEmpty(settings?.DevelopedBy))
+							{
+								<div class="fs-14 text-muted">
+									Developed by <strong>@settings.DevelopedBy</strong>
+								</div>
+							}
+						</div>
+					</div>
+				</footer>
+
+			</div> <!-- end .page-wrapper -->
+
+			<!-- End Content -->
+
+		</div>
+		<!-- End Wrapper -->
+		<!-- jQuery (must load first) -->
+		<script src="~/theme/js/jquery-3.7.1.min.js"></script>
+
+		<!-- jQuery Validation -->
+		<script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+		<script src="~/lib/jquery-validation-unobtrusive/jquery.validate.unobtrusive.min.js"></script>
+
+		<!-- Bootstrap Core JS -->
+		<script src="~/theme/js/bootstrap.bundle.min.js"></script>
+
+		<!-- Daterangepicker JS -->
+		<script src="~/theme/js/moment.min.js"></script>
+		<script src="~/theme/plugins/daterangepicker/daterangepicker.js"></script>
+
+		<!-- Simplebar JS -->
+		<script src="~/theme/plugins/simplebar/simplebar.min.js"></script>
+
+		<!-- Datetimepicker JS -->
+		<script src="~/theme/js/bootstrap-datetimepicker.min.js"></script>
+
+		<!-- Chart JS -->
+		<script src="~/theme/plugins/apexchart/apexcharts.min.js"></script>
+		<script src="~/theme/plugins/apexchart/chart-data.js"></script>
+
+		<!-- Datatable JS -->
+		<script src="~/theme/js/jquery.dataTables.min.js"></script>
+		<script src="~/theme/js/dataTables.bootstrap5.min.js"></script>
+
+		<!-- Custom JS -->
+		<script src="~/theme/js/script.js"></script>
+		<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+		<script src="https://cdnjs.cloudflare.com/ajax/libs/microsoft-signalr/7.0.5/signalr.min.js"></script>
+
+		<script>
+			const connection = new signalR.HubConnectionBuilder()
+				.withUrl("/notificationHub")
+				.build();
+
+			connection.start().catch(err => console.error(err));
+
+			connection.on("ReceiveNotification", function () {
+				loadNotifications(); // refresh instantly
+			});
+		</script>
+
+		<script>
+			function loadNotifications() {
+				$.ajax({
+					url: '/Admin/GetNotifications',
+					type: 'GET',
+					success: function (res) {
+
+						let $list = $('#notification-list');
+						let $count = $('#notification-count');
+
+						$list.empty();
+
+						if (res.notifications.length === 0) {
+							$list.append('<div class="p-3 text-muted text-center">No notifications</div>');
+						}
+
+						res.notifications.forEach(function (n) {
+
+							let unreadClass = n.isRead ? '' : 'bg-soft-info';
+
+							let eyeIcon = n.isRead
+								? '<i class="isax isax-eye text-muted"></i>'
+								: '<i class="isax isax-eye-slash text-info"></i>';
+
+							$list.append(`
+								<div class="dropdown-item notification-item py-2 text-wrap border-bottom ${unreadClass}"
+									 id="notification-${n.id}">
+
+									<div class="d-flex">
+
+										<div class="flex-shrink-0 me-2">
+											<div class="avatar-sm">
+												<span class="avatar-title bg-soft-info text-info fs-18 rounded-circle">
+													${n.firstLetter}
+												</span>
+											</div>
+										</div>
+
+										<div class="flex-grow-1"style="cursor:pointer"onclick="openNotification(${n.id}, ${n.orderId})">
+
+											<p class="mb-0 fw-semibold text-dark">${n.customerName}</p>
+											<p class="mb-1 fs-14">${n.message}</p>
+
+											<div class="d-flex justify-content-between align-items-center">
+												<span class="fs-12">
+													<i class="isax isax-clock me-1"></i>${n.time}
+												</span>
+
+												<div class="d-flex gap-2">
+
+													<!-- 👁 Toggle Read/Unread -->
+													<a href="javascript:void(0)"
+													   onclick="toggleRead(${n.id})">
+														${eyeIcon}
+													</a>
+
+													<!-- ❌ Delete -->
+													<a href="javascript:void(0)"
+													   onclick="deleteNotification(${n.id})"
+													   class="text-danger">
+														<i class="isax isax-close-circle"></i>
+													</a>
+
+												</div>
+											</div>
+										</div>
+
+									</div>
+								</div>
+							`);
+						});
+
+						if (res.unreadCount > 0) {
+							$count.text(res.unreadCount).show();
+						} else {
+							$count.hide();
+						}
+					}
+				});
+			}
+
+			// 👁 Toggle read/unread
+			function toggleRead(id) {
+				$.post('/Admin/ToggleNotificationRead', { id: id }, function () {
+					loadNotifications();
+				});
+			}
+
+			// ❌ Delete single notification
+			function deleteNotification(id) {
+				$.post('/Admin/DeleteNotification', { id: id }, function () {
+					$('#notification-' + id).fadeOut(200, function () {
+						loadNotifications();
+					});
+				});
+			}
+
+			function markAllRead() {
+				$.post('/Admin/MarkAllNotificationsRead', function () {
+					loadNotifications();
+				});
+			}
+
+			function deleteAllNotifications() {
+				if (!confirm('Are you sure you want to delete all notifications?'))
+					return;
+
+				$.post('/Admin/DeleteAllNotifications', function () {
+					loadNotifications();
+				});
+			}
+
+			$('#notification_popup').on('click', function () {
+				loadNotifications();
+			});
+
+			loadNotifications();
+
+					$list.append(`
+				<div class="dropdown-item notification-item py-2 text-wrap border-bottom ${unreadClass}"
+					 id="notification-${n.id}">
+
+					<div class="d-flex">
+
+						<div class="flex-shrink-0 me-2">
+							<div class="avatar-sm">
+								<span class="avatar-title bg-soft-info text-info fs-18 rounded-circle">
+									${n.firstLetter}
+								</span>
+							</div>
+						</div>
+
+						<div class="flex-grow-1"
+							 style="cursor:pointer"
+							 onclick="openNotification(${n.id}, ${n.orderId})">
+
+							<p class="mb-0 fw-semibold text-dark">${n.customerName}</p>
+							<p class="mb-1 fs-14">${n.message}</p>
+
+							<div class="d-flex justify-content-between align-items-center">
+								<span class="fs-12">
+									<i class="isax isax-clock me-1"></i>${n.time}
+								</span>
+							</div>
+						</div>
+
+						<div class="d-flex align-items-start gap-2 ms-2">
+							<a href="javascript:void(0)"
+							   onclick="event.stopPropagation(); toggleRead(${n.id})">
+								${eyeIcon}
+							</a>
+
+							<a href="javascript:void(0)"
+							   onclick="event.stopPropagation(); deleteNotification(${n.id})"
+							   class="text-danger">
+								<i class="isax isax-close-circle"></i>
+							</a>
+						</div>
+
+					</div>
+				</div>
+			`);
+
+			function openNotification(notificationId, orderId) {
+
+				const $item = $('#notification-' + notificationId);
+				$item.addClass('clicked');
+
+				$.post('/Admin/ToggleNotificationRead', { id: notificationId }, function () {
+
+					setTimeout(function () {
+						if (orderId && orderId > 0) {
+							window.location.href = '/Orders/Details/' + orderId;
+						}
+					}, 300); // smooth delay
+				});
+			}
+
+
+		</script>
+
+		<script>
+			$(function () {
+				@if (TempData["Success"] != null)
+				{
+							<text>toastr.success("@TempData["Success"]");</text>
+				}
+				@if (TempData["Error"] != null)
+				{
+							<text>toastr.error("@TempData["Error"]");</text>
+				}
+			});
+		</script>
+
+
+		@RenderSection("Scripts", required: false)
+	</body>
+</html>

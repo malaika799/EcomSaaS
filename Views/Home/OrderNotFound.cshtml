@@ -1,0 +1,31 @@
+﻿@{
+    ViewData["Title"] = "Order Not Found";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="tf-page-title" style="margin-top: 100px;">
+    <div class="container-full text-center">
+        <div class="heading text-danger">Order Not Found</div>
+        <p class="text-center text-2 text_black-2 mt_5">
+            The order you are trying to access does not exist or has been removed.
+        </p>
+    </div>
+</div>
+
+<section class="flat-spacing-11">
+    <div class="container text-center">
+
+        <div class="box fieldset p-4" style="max-width: 500px; margin: 0 auto;">
+            <h4 class="fw-5 mb_10">We couldn't find your order</h4>
+            <p class="text_black-2">
+                This may happen if the order number is invalid, expired, or there was a mistake in the URL.
+            </p>
+
+            <a href="/" class="tf-btn radius-3 btn-fill btn-icon animate-hover-btn mt-4"
+               style="padding: 12px 25px; font-weight: 600;">
+                Return to Homepage
+            </a>
+        </div>
+
+    </div>
+</section>

@@ -1,0 +1,118 @@
+﻿@model IEnumerable<EcomSaaS.Models.Offer>
+
+@{
+    ViewData["Title"] = "Offers";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    /* ✅ Keep dropdown clean */
+    .dataTables_length select {
+        min-width: 70px;
+        padding-right: 1.5rem;
+    }
+</style>
+
+<div class="card shadow-sm p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="fw-bold mb-0">@ViewData["Title"]</h4>
+        <a asp-action="Create" class="btn btn-sm btn-primary px-3">
+            <i class="ti ti-plus me-1"></i> New Offer
+        </a>
+    </div>
+
+    <!-- ✅ Custom Search -->
+    <div class="d-flex justify-content-end mb-3">
+        <div id="customSearch" class="input-group" style="max-width: 250px;">
+            <input type="text" class="form-control form-control-sm" placeholder="Search Offers..." />
+            <span class="input-group-text">
+                <i class="ti ti-search"></i>
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="offersTable" class="table table-striped table-hover align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>#</th>
+                    <th>Title</th>
+                    <th>Description</th>
+                    <th>Start Date</th>
+                    <th>End Date</th>
+                    <th>Status</th>
+                    <th style="width: 180px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Select((value, index) => new { value, index }))
+                {
+                    <tr>
+                        <td>@(item.index + 1)</td>
+                        <td class="fw-semibold">@item.value.Title</td>
+                        <td>@item.value.Description</td>
+                        <td>@item.value.StartDate.ToString("yyyy-MM-dd")</td>
+                        <td>@(item.value.EndDate?.ToString("yyyy-MM-dd") ?? "-")</td>
+                        <td>
+                            @if (item.value.IsActive)
+                            {
+                                <span class="badge bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a asp-action="Edit" asp-route-id="@item.value.Id" class="btn btn-outline-warning" data-bs-toggle="tooltip" title="Edit">
+                                    <i class="ti ti-pencil"></i>
+                                </a>
+                                <a asp-action="Details" asp-route-id="@item.value.Id" class="btn btn-outline-info" data-bs-toggle="tooltip" title="Details">
+                                    <i class="ti ti-eye"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.value.Id" class="btn btn-outline-danger" data-bs-toggle="tooltip" title="Delete">
+                                    <i class="ti ti-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- ✅ DataTables CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#offersTable').DataTable({
+                paging: true,
+                searching: true,
+                ordering: true,
+                lengthMenu: [5, 10, 25, 50],
+                pageLength: 10,
+                language: {
+                    search: "",
+                    searchPlaceholder: "Search Offers...",
+                    paginate: {
+                        previous: '←',
+                        next: '→'
+                    },
+                    lengthMenu: "Rows per page: _MENU_ Entries"
+                },
+                dom: '<"top"t><"d-flex justify-content-between align-items-center mt-2 mb-2"l p>'
+            });
+
+            // ✅ Custom search bar connection
+            $('#customSearch input').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+        });
+    </script>
+}

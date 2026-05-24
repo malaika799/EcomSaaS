@@ -1,0 +1,86 @@
+﻿@model EcomSaaS.Models.DefaultSettings
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="card">
+    <div class="card-header">
+        <h5>Stripe Settings</h5>
+    </div>
+
+    <div class="card-body">
+        <form method="post">
+
+            <div class="row">
+                <div class="col-md-5 mb-3">
+                    <label>Publishable Key</label>
+                    <input asp-for="StripePublishableKey" class="form-control" />
+                </div>
+
+                <div class="col-md-5 mb-3">
+                    <label>Secret Key</label>
+                    <input asp-for="StripeSecretKey" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label>Stripe Status</label>
+
+                    <div class="form-check form-switch">
+                        <input asp-for="IsStripeEnabled" class="form-check-input" id="stripeToggle" />
+                        <label class="form-check-label" id="stripeLabel">
+                            Disabled
+                        </label>
+                    </div>
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-10 mb-3">
+                    <label>Webhook Secret</label>
+                    <input asp-for="StripeWebhookSecret" class="form-control" />
+                </div>
+                <div class="col-md-2">
+                    <label>Mode</label>
+
+                    <div class="form-check form-switch">
+                        <input asp-for="IsStripeLive" class="form-check-input" id="modeSwitch" />
+                        <label class="form-check-label" id="modeLabel">
+                            Test Mode
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">
+                    Save
+                </button>
+                <a href="/Admin/Dashboard" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    // Enable / Disable Label
+    const stripeToggle = document.getElementById("stripeToggle");
+    const stripeLabel = document.getElementById("stripeLabel");
+
+    function updateStripeLabel() {
+        stripeLabel.innerText = stripeToggle.checked ? "Enabled" : "Disabled";
+    }
+
+    stripeToggle.addEventListener("change", updateStripeLabel);
+    updateStripeLabel();
+
+
+    // Mode Label
+    const modeToggle = document.getElementById("modeSwitch");
+    const modeLabel = document.getElementById("modeLabel");
+
+    function updateModeLabel() {
+        modeLabel.innerText = modeToggle.checked ? "Live Mode" : "Test Mode";
+    }
+
+    modeToggle.addEventListener("change", updateModeLabel);
+    updateModeLabel();
+</script>

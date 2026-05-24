@@ -1,0 +1,222 @@
+﻿@model EcomSaaS.Models.Order
+
+@{
+    ViewData["Title"] = "Thank You";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    /* Elegant Summary Grid */
+    .summary-container {
+        background: #fff;
+        padding: 25px;
+        border-radius: 12px;
+        box-shadow: 0 3px 18px rgba(0,0,0,0.08);
+        margin-bottom: 25px;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: 150px 1fr;
+        row-gap: 14px;
+        column-gap: 20px;
+    }
+
+    .label {
+        font-weight: 600;
+        color: #222;
+    }
+
+    .value {
+        color: #555;
+    }
+
+    .summary-grid {
+        display: grid;
+        grid-template-columns: 150px 1fr; /* label column fixed width, value column flexible */
+        row-gap: 14px;
+        column-gap: 20px;
+    }
+
+    .label {
+        font-weight: 600;
+        color: #222;
+    }
+
+    .value {
+        color: #555;
+    }
+
+    
+</style>
+
+<div class="tf-page-title" style="margin-top: 94px;">
+    <div class="container-full text-center">
+        <div class="heading">Thank You!</div>
+        <p class="text-2 text_black-2 mt_5">
+            Your order has been received successfully.
+        </p>
+    </div>
+</div>
+
+<section class="flat-spacing-11">
+    <div class="container-fluid px-5">
+        <div class="row">
+
+            <!-- LEFT SIDE -->
+            <div class="col-lg-8 col-md-7">
+
+                <!-- BILLING DETAILS -->
+                <div class="summary-container">
+                    <h5>Billing Details</h5>
+                    <div class="summary-grid">
+
+                        <div class="label">Name:</div>
+                        <div class="value">@Model.FirstName @Model.LastName</div>
+
+                        <div class="label">Email:</div>
+                        <div class="value">@Model.Email</div>
+
+                        <div class="label">Phone:</div>
+                        <div class="value">@Model.Phone</div>
+
+                        <div class="label">Address:</div>
+                        <div class="value">@Model.Address, @Model.City, @Model.Country</div>
+
+                        @if (!string.IsNullOrEmpty(Model.Note))
+                        {
+                            <div class="label">Note:</div>
+                            <div class="value">@Model.Note</div>
+                        }
+                    </div>
+                </div>
+
+                <!-- PAYMENT METHOD -->
+                <div class="summary-container">
+                    <h5>Payment Method</h5>
+
+                    <p style="font-weight:500; color:#222; margin-bottom:15px;">@Model.PaymentMethod</p>
+
+                    @if (Model.PaymentMethod == "Bank")
+                    {
+                        <p style="margin-bottom:10px; color:#555;">Please transfer the total amount to the following bank account:</p>
+                        <div class="summary-grid">
+                            <div class="label">Bank:</div>
+                            <div class="value">ABC Bank</div>
+
+                            <div class="label">Account Number:</div>
+                            <div class="value">123456789</div>
+
+                            <div class="label">Account Name:</div>
+                            <div class="value">EcomSaaS</div>
+
+                            <div class="label">Reference:</div>
+                            <div class="value">@Model.OrderId</div>
+                        </div>
+                        <p style="color:#555; margin-top:10px;">We’ll process your order after payment is received.</p>
+                    }
+                    else if (Model.PaymentMethod == "COD")
+                    {
+                        <p style="color:#555;">You will pay cash upon delivery.</p>
+                    }
+                </div>
+
+            </div>
+
+            <!-- RIGHT SIDE (MATCHES CHECKOUT) -->
+            <div class="tf-page-cart-footer col-lg-4 col-md-5">
+                <div class="tf-cart-footer-inner summary-container" style="padding: 30px; border-radius: 12px; box-shadow: 0 4px 25px rgba(0,0,0,0.1); background:#fff;">
+
+                    <h5 class="fw-6 mb_25" style="border-bottom:1px solid #eee; padding-bottom:10px;">Your Order</h5>
+
+                    <div class="widget-wrap-checkout">
+                        <ul class="wrap-checkout-product" style="list-style:none; padding:0; margin:0;">
+                            @foreach (var item in Model.OrderItems)
+                            {
+                                <li class="checkout-product-item" style="display:flex; align-items:center; margin-bottom:20px; border-bottom:1px solid #f1f1f1; padding-bottom:15px;">
+                                    <figure class="img-product" style="margin-right:15px; position:relative; flex-shrink:0;">
+                                        <img src="@item.Product.ImageUrl"
+                                             style="width:70px; height:70px; object-fit:cover; border-radius:8px;">
+                                        <span class="quantity"
+                                              style="position:absolute; top:-6px; right:-6px; background:#ff6b6b; color:#fff; width:22px; height:22px;
+                                             display:flex; align-items:center; justify-content:center; font-size:13px; border-radius:50%; font-weight:600;">
+                                            @item.Quantity
+                                        </span>
+                                    </figure>
+
+                                    <div class="content" style="flex:1;">
+                                        <p class="name" style="font-weight:500; margin:0; color:#222;">@item.Product.Name</p>
+                                        <span class="price" style="font-weight:600; color:#333;">$@(item.Quantity* item.Price)</span>
+                                    </div>
+                                </li>
+                            }
+                        </ul>
+
+                        <div class="order-summary" style="margin-top:20px;">
+                            <div class="d-flex justify-content-between mb-2">
+                                <span style="color:#555;">Subtotal</span>
+                                <span style="font-weight:600;">$@Model.Subtotal</span>
+                            </div>
+
+                            @if (Model.DiscountAmount > 0)
+                            {
+                                <div class="d-flex justify-content-between mb-2">
+                                    <span style="color:#555;">Discount</span>
+                                    <span style="font-weight:600; color:#ff6b6b;">-$@Model.DiscountAmount</span>
+                                </div>
+                            }
+
+                            <div class="d-flex justify-content-between mt-3 pt-3" style="border-top:1px solid #eee; font-size:1.1rem;">
+                                <span style="font-weight:600;">Total</span>
+                                <span style="font-weight:700;">$@Model.TotalAmount</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <button onclick="printInvoice()"
+                            class="tf-btn radius-3 btn-fill btn-icon animate-hover-btn justify-content-center"
+                            style="margin-top:25px; width:100%; padding:12px 0; background:#4f46e5; color:#fff; font-weight:600; border:none; border-radius:8px; transition:0.3s;">
+                        Print / Download Invoice
+                    </button>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        function printInvoice() {
+            let printContents = document.querySelector("section.flat-spacing-11").innerHTML;
+            let originalContents = document.body.innerHTML;
+
+            document.body.innerHTML = printContents;
+            window.print();
+            document.body.innerHTML = originalContents;
+
+            location.reload();
+        }
+    </script>
+
+    <script>
+        // Auto-save invoice to DB on page load (silent, once)
+        fetch('/Home/SaveInvoiceFromOrder', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'RequestVerificationToken': document.querySelector('input[name="__RequestVerificationToken"]')?.value ?? ''
+            },
+            body: 'orderId=@Model.OrderId'
+        });
+
+        function printInvoice() {
+            let printContents = document.querySelector("section.flat-spacing-11").innerHTML;
+            let originalContents = document.body.innerHTML;
+            document.body.innerHTML = printContents;
+            window.print();
+            document.body.innerHTML = originalContents;
+            location.reload();
+        }
+    </script>
+}

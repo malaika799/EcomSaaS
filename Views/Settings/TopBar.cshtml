@@ -1,0 +1,111 @@
+﻿@model EcomSaaS.Models.TopBarSettings
+@{
+    ViewBag.Title = "Top Bar Settings";
+    Layout = "_AdminLayout";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">Top Bar Settings</h5>
+    </div>
+
+    <div class="card-body">
+        @if (TempData["Success"] != null)
+        {
+            <div class="alert alert-success">@TempData["Success"]</div>
+        }
+
+        <form method="post" asp-action="TopBar" asp-controller="Settings">
+            <input type="hidden" asp-for="Id" />
+
+            <!-- Row 1 -->
+            <div class="row">
+                <div class="col-md-12 mb-3">
+                    <label>Promo Messages</label>
+                    <small class="text-muted d-block mb-1">These scroll in the top bar. Each line = one slide.</small>
+                    <textarea id="promoTextarea" class="form-control" rows="5"
+                              placeholder="Free shipping over $75&#10;Summer sale 70% off"></textarea>
+                    <input type="hidden" asp-for="PromoMessagesJson" id="PromoMessagesJson" />
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Available Currencies</label>
+                    <small class="text-muted d-block mb-1">Use currency codes: USD, EUR, GBP, PKR, INR, AED, SAR, VND</small>
+                    <textarea id="currencyTextarea" class="form-control" rows="4"
+                              placeholder="USD&#10;EUR&#10;PKR"></textarea>
+                    <input type="hidden" asp-for="AvailableCurrenciesJson" id="AvailableCurrenciesJson" />
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Available Languages</label>
+                    <small class="text-muted d-block mb-1">One language per line.</small>
+                    <textarea id="languageTextarea" class="form-control" rows="4"
+                              placeholder="English&#10;العربية&#10;اردو"></textarea>
+                    <input type="hidden" asp-for="AvailableLanguagesJson" id="AvailableLanguagesJson" />
+                </div>
+            </div>
+
+            <!-- Row 3 -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Default Currency</label>
+                    <input asp-for="DefaultCurrency" class="form-control" placeholder="USD" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Default Language</label>
+                    <input asp-for="DefaultLanguage" class="form-control" placeholder="English" />
+                </div>
+            </div>
+
+            <!-- Buttons -->
+            <div class="mt-4">
+                <button type="submit" class="btn btn-primary">Save</button>
+                <a href="/Admin/Dashboard" class="btn btn-secondary">Cancel</a>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const currencyMeta = {
+            "USD": { flag: "us.svg",  label: "$ | United States" },
+            "EUR": { flag: "fr.svg",  label: "€ | Euro" },
+            "GBP": { flag: "gb.svg",  label: "£ | United Kingdom" },
+            "PKR": { flag: "pk.svg",  label: "₨ | Pakistan" },
+            "INR": { flag: "in.svg",  label: "₹ | India" },
+            "AED": { flag: "ae.svg",  label: "د.إ | UAE" },
+            "SAR": { flag: "sa.svg",  label: "﷼ | Saudi Arabia" },
+            "VND": { flag: "vn.svg",  label: "₫ | Vietnam" }
+        };
+
+        function jsonToTextarea(jsonStr, textareaId) {
+            try {
+                const arr = JSON.parse(jsonStr || "[]");
+                document.getElementById(textareaId).value = arr.join("\n");
+            } catch { }
+        }
+
+        function textareaToJson(textareaId, hiddenId) {
+            const lines = document.getElementById(textareaId).value
+                .split("\n")
+                .map(l => l.trim())
+                .filter(l => l.length > 0);
+            document.getElementById(hiddenId).value = JSON.stringify(lines);
+        }
+
+        jsonToTextarea('@Html.Raw(Model.PromoMessagesJson)',       "promoTextarea");
+        jsonToTextarea('@Html.Raw(Model.AvailableCurrenciesJson)', "currencyTextarea");
+        jsonToTextarea('@Html.Raw(Model.AvailableLanguagesJson)',  "languageTextarea");
+
+        document.querySelector("form").addEventListener("submit", function () {
+            textareaToJson("promoTextarea",    "PromoMessagesJson");
+            textareaToJson("currencyTextarea", "AvailableCurrenciesJson");
+            textareaToJson("languageTextarea", "AvailableLanguagesJson");
+        });
+    </script>
+}

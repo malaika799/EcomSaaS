@@ -1,0 +1,123 @@
+﻿@model List<EcomSaaS.Models.Testimonial>
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Manage Testimonials";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">💬 Manage Testimonials</h4>
+        <a asp-action="Create" class="btn btn-primary">
+            <i class="bi bi-plus-circle me-1"></i> Add New Testimonial
+        </a>
+    </div>
+
+    @if (TempData["Success"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["Success"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body p-0">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th>#</th>
+                        <th>Author</th>
+                        <th>Heading</th>
+                        <th>Review</th>
+                        <th>Rating</th>
+                        <th>Linked Product</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="text-center py-4 text-muted">
+                                No testimonials found. Click "Add New Testimonial" to create one.
+                            </td>
+                        </tr>
+                    }
+                    @foreach (var t in Model)
+                    {
+                        <tr>
+                            <td>@t.Id</td>
+                            <td>
+                                <div class="fw-semibold">@t.AuthorName</div>
+                                <div class="text-muted small">@t.AuthorLocation</div>
+                            </td>
+                            <td>@t.Heading</td>
+                            <td>
+                                <span class="text-muted small">
+                                    @(t.ReviewText?.Length > 60
+                                                                    ? t.ReviewText.Substring(0, 60) + "..."
+                                                                    : t.ReviewText)
+                            </span>
+                        </td>
+                        <td>
+                            @for (int i = 0; i < t.Rating; i++)
+                                {
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                }
+                            </td>
+                            <td>
+                                @if (t.Product != null)
+                                {
+                                    <span class="badge bg-success">@t.Product.Name</span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted small">None</span>
+                                }
+                            </td>
+                            <td>
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input toggle-active"
+                                           type="checkbox"
+                                           data-id="@t.Id"
+                                           @(t.IsActive ? "checked" : "")>
+                                </div>
+                            </td>
+                            <td>
+                                <a asp-action="Edit" asp-route-id="@t.Id"
+                                   class="btn btn-sm btn-outline-primary me-1">
+                                    <i class="bi bi-pencil"></i> Edit
+                                </a>
+                                <form asp-action="Delete" asp-route-id="@t.Id"
+                                      method="post" class="d-inline"
+                                      onsubmit="return confirm('Delete this testimonial?')">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit"
+                                            class="btn btn-sm btn-outline-danger">
+                                        <i class="bi bi-trash"></i> Delete
+                                    </button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        document.querySelectorAll('.toggle-active').forEach(toggle => {
+            toggle.addEventListener('change', function () {
+                const id = this.dataset.id;
+                fetch(`/Testimonial/ToggleActive/${id}`, { method: 'POST' })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (!data.success) alert('Failed to update status.');
+                    });
+            });
+        });
+    </script>
+}

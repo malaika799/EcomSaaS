@@ -1,0 +1,46 @@
+﻿@model List<EcomSaaS.Models.FooterLink>
+@{
+    Layout = "_AdminLayout";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">Footer Links</h5>
+        <a  asp-action="Create" class="btn btn-primary btn-sm">+ Add Link</a>
+    </div>
+    <div class="card-body">
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>URL</th>
+                    <th>Column</th>
+                    <th>Order</th>
+                    <th>Active</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var link in Model)
+                {
+                    <tr>
+                        <td>@link.Title</td>
+                        <td>@link.Url</td>
+                        <td>@link.Column</td>
+                        <td>@link.SortOrder</td>
+                        <td>@(link.IsActive ? "Yes" : "No")</td>
+                        <td>
+                            <a asp-action="Edit" asp-route-id="@link.Id" class="btn btn-sm btn-warning">Edit</a>
+                            <form asp-action="Delete" asp-route-id="@link.Id" method="post" style="display:inline">
+                                <button type="submit" class="btn btn-sm btn-danger"
+                                        onclick="return confirm('Delete this link?')">
+                                    Delete
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

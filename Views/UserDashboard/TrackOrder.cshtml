@@ -1,0 +1,343 @@
+﻿@model EcomSaaS.Models.Order
+
+@{
+    Layout = "~/Views/Shared/_UserDashboardLayout.cshtml";
+}
+@{
+    Layout = "~/Views/Shared/_UserDashboardLayout.cshtml";
+
+    var status = Model.OrderStatus?.Trim().ToLower();
+
+    int activeStep = status switch
+    {
+        "pending" => 1,
+        "processing" => 2,
+        "shipping" => 3,
+        "delivered" => 4,
+        "completed" => 5,
+        _ => 1
+    };
+
+    int totalSteps = 5;
+}
+<style>
+    .label-item:nth-child(1) i {
+        color: #6f42c1;
+    }
+
+    .label-item:nth-child(2) i {
+        color: #51cf66;
+    }
+
+    .label-item:nth-child(3) i {
+        color: #4dabf7;
+    }
+
+    .label-item:nth-child(4) i {
+        color: #ff922b;
+    }
+
+    .label-item:nth-child(5) i {
+        color: #20c997;
+    }
+    /* Container Background */
+    .track-container {
+        background-color: #f8f9fc;
+        padding: 40px; 
+        display: flex;
+        justify-content: center;
+    }
+
+    .track-card {
+        background: #ffffff; /* Light gray card */
+        border-radius: 12px;
+        padding: 30px;
+        width: 100%;
+        max-width: 900px;
+        font-family: sans-serif;
+        box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+    }
+
+    .track-header {
+        display: flex;
+        justify-content: space-between;
+        margin-bottom: 50px;
+    }
+
+    .order-id {
+        font-weight: bold;
+        font-size: 1.1rem;
+        color: #343a40;
+    }
+
+        .order-id span {
+            color: #6f42c1;
+        }
+
+    .shipping-info {
+        color: #868e96;
+        font-size: 0.85rem;
+        text-align: right;
+    }
+
+    
+
+    .track-progress {
+        display: flex;
+        justify-content: space-between;
+        position: relative;
+        margin-bottom: 20px;
+    }
+
+        /* background line */
+        .track-progress::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 6px;
+            background: #e9ecef;
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+        /* dynamic fill using active steps */
+        .track-progress::after {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            transition: width 0.4s ease;
+            transform: translateY(-50%);
+            z-index: 1;
+            height: 6px;
+            background: linear-gradient(90deg, #6f42c1, #4dabf7);
+            width: calc((@activeStep - 1) * 25%);
+        }
+
+    .bullet {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: #e9ecef;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 4px solid #e9ecef;
+        color: white;
+    }
+
+    /* active */
+    .step.active .bullet {
+        background: #6f42c1;
+        box-shadow: 0 0 0 4px rgba(111,66,193,0.15);
+    }
+
+        /* The Background Line */
+        .track-progress::before {
+            content: "";
+            position: absolute;
+            top: 50%;
+            left: 0;
+            width: 100%;
+            height: 8px;
+            background: #cbd3da; /* Inactive line color */
+            transform: translateY(-50%);
+            z-index: 1;
+        }
+
+    .step {
+        position: relative;
+        z-index: 2;
+        width: 30px;
+        height: 30px;
+    }
+
+    .bullet {
+        width: 30px;
+        height: 30px;
+        background: #cbd3da;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-size: 12px;
+        border: 4px solid #e9ecef;
+    }
+
+    /* Active State (Purple) */
+    .step.active .bullet {
+        background: #6f42c1;
+    }
+
+    .label-item.active-label i {
+        color: #6f42c1;
+    }
+
+    .label-item.active-label span {
+        color: #212529;
+    }
+
+    .label-item span {
+        color: #868e96;
+        font-weight: 600;
+    }
+    
+
+    /* Last step shouldn't have a line coming out of it */
+    .step:last-child::after {
+        display: none;
+    }
+
+    /* Labels and Icons */
+    .track-labels {
+        display: flex;
+        justify-content: space-between;
+    }
+
+    .current-dot {
+        width: 10px;
+        height: 10px;
+        background: white;
+        border-radius: 50%;
+        display: block;
+    }
+    .label-item {
+        text-align: center;
+        width: 100px;
+    }
+
+        .label-item i {
+            width: 70px;
+            font-size: 30px;
+            height: auto;
+            margin-bottom: 08px;
+        }
+
+        .label-item span {
+            font-size: 1rem;
+            font-weight: bold;
+            line-height: 1.5;
+        }
+    @@media (max-width: 768px) {
+        .track-card
+
+    {
+        padding: 20px;
+    }
+
+    .track-progress {
+        padding: 0 10px;
+    }
+
+    .bullet {
+        width: 24px;
+        height: 24px;
+        font-size: 10px;
+    }
+
+    .label-item {
+        width: auto;
+        flex: 1;
+    }
+
+        .label-item span {
+            font-size: 0.7rem;
+        }
+
+        .label-item i {
+            font-size: 20px;
+        }
+
+    .track-labels {
+        gap: 5px;
+    }
+    @@media (max-width: 576px) {
+            .track-labels span
+
+    {
+        display: none; /* hide text */
+    }
+
+    }
+    }
+</style>
+<div class="track-container">
+    <div class="track-card">
+        <div class="track-header">
+            <div class="order-id">ORDER <span>#@Model.OrderId</span></div>
+            <div class="shipping-info">
+                @if (Model.Shipping != null)
+                {
+                    <div class="expected">Expected Arrival @Model.Shipping.ShippedDate.ToString("MM/dd/yy")</div>
+                    <div class="tracking" style="color:#007bff;">@Model.Shipping.Carrier <strong>@Model.Shipping.TrackingNumber</strong></div>
+                }
+            </div>
+        </div>
+
+        <div class="track-progress">
+
+            @for (int i = 1; i <= totalSteps; i++)
+            {
+                <div class="step @(i <= activeStep ? "active" : "")">
+                    <div class="bullet">
+                        @if (i < activeStep)
+                        {
+                            <i class="fa fa-check"></i>
+                            // completed
+                        }
+                        else if (i == activeStep)
+                        {
+                            <span class="current-dot"></span>
+                            // current step
+                        }
+                    </div>
+                </div>
+            }
+
+        </div>
+        <div class="track-labels">
+
+            <div class="label-item @(activeStep >= 1 ? "active-label" : "")">
+                <i class="fa-solid fa-pen-ruler"></i>
+                <span>Order<br>Pending</span>
+            </div>
+
+            <div class="label-item @(activeStep >= 2 ? "active-label" : "")">
+                <i class="fa-solid fa-clipboard-check"></i>
+                <span>Order<br>Processing</span>
+            </div>
+
+            <div class="label-item @(activeStep >= 3 ? "active-label" : "")">
+                <i class="fa-solid fa-truck-fast"></i>
+                <span>Order<br>Shipping</span>
+            </div>
+
+            <div class="label-item @(activeStep >= 4 ? "active-label" : "")">
+                <i class="fa-solid fa-truck-ramp-box"></i>
+                <span>Order<br>Delivered</span>
+            </div>
+
+            <div class="label-item @(activeStep >= 5 ? "active-label" : "")">
+                <i class="fa-solid fa-house-chimney"></i>
+                <span>Order<br>Completed</span>
+            </div>
+
+        </div>
+    </div>
+</div>
+<script>
+    $(document).ready(function () {
+
+        let totalSteps = 5;
+        let activeSteps = $('.step.active').length;
+
+        let percent = ((activeSteps - 1) / (totalSteps - 1)) * 100;
+
+        $('.track-progress').css('--progress', percent + '%');
+
+        $('.track-progress::after').css('width', percent + '%');
+    });
+</script>

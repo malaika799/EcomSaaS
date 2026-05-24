@@ -1,0 +1,116 @@
+﻿@{
+    ViewData["Title"] = "Completed Orders";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .dataTables_length select {
+        min-width: 70px;
+        padding-right: 1.5rem;
+    }
+
+    div.dataTables_filter {
+        display: none;
+    }
+</style>
+
+<div class="card shadow-sm p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="fw-bold mb-0">Completed Orders</h4>
+    </div>
+
+    <!-- Custom Search -->
+    <div class="d-flex justify-content-end mb-3">
+        <div id="customSearch" class="input-group" style="max-width: 250px;">
+            <input type="text" class="form-control form-control-sm" placeholder="Search Orders..." />
+            <span class="input-group-text">
+                <i class="ti ti-search"></i>
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="completedOrdersTable" class="table table-striped table-hover align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th style="width:150px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#completedOrdersTable').DataTable({
+                ajax: {
+                    url: '@Url.Action("GetCompletedOrders", "Orders")',
+                    dataSrc: ''
+                },
+                columns: [
+                    { data: 'orderId' },
+                    { data: 'customer' },
+                    { data: 'email' },
+                    { data: 'phone' },
+                    { data: 'items' },
+                    { data: 'total', render: d => "$" + d },
+                    { data: 'paymentMethod' },
+                    {
+                        data: 'orderStatus',
+                        render: function (d) {
+                            return `<span class="badge bg-success">${d}</span>`; // Always completed
+                        }
+                    },
+                    { data: 'date' },
+                    {
+                        data: 'orderId',
+                        render: function (id) {
+                            return `
+                                <div class="btn-group btn-group-sm">
+                                    <a href="/Orders/Details/${id}" class="btn btn-outline-info">
+                                        <i class="ti ti-eye"></i>
+                                    </a>
+                                    <a href="/Orders/Delete/${id}" class="btn btn-outline-danger">
+                                        <i class="ti ti-trash"></i>
+                                    </a>
+                                </div>`;
+                        }
+                    }
+                ],
+                paging: true,
+                searching: true,
+                ordering: true,
+                lengthMenu: [5, 10, 25, 50],
+                pageLength: 10,
+                dom: '<"top"t><"d-flex justify-content-between align-items-center mt-2 mb-2"l p>',
+                language: {
+                    paginate: {
+                        previous: '<i class="ti ti-chevron-left"></i>',
+                        next: '<i class="ti ti-chevron-right"></i>'
+                    }
+                }
+            });
+
+            // 🔍 Custom Search Input
+            $('#customSearch input').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+        });
+    </script>
+
+}

@@ -1,0 +1,77 @@
+﻿@model EcomSaaS.Models.ApplicationUser
+@{
+    ViewData["Title"] = "Admin Settings";
+    Layout = "_AdminLayout";
+}
+
+<div class="container mt-5" style="max-width:600px;">
+    <div class="card shadow p-4">
+        <h3 class="text-center mb-4">Admin Settings</h3>
+
+        <form id="settingsForm" enctype="multipart/form-data">
+            <div class="text-center mb-3">
+                <img src="@(!string.IsNullOrEmpty(Model.ProfileImage) ? Model.ProfileImage : "/theme/img/profiles/avatar-01.jpg")"
+                     id="preview" width="100" height="100" class="rounded-circle mb-2" />
+                <input type="file" name="profileImage" class="form-control" accept="image/*" onchange="previewImage(event)" />
+            </div>
+
+            <div class="mb-3">
+                <label>First Name</label>
+                <input type="text" name="firstName" class="form-control" value="@Model.FirstName" placeholder="Enter your first name" />
+            </div>
+
+            <div class="mb-3">
+                <label>Last Name</label>
+                <input type="text" name="lastName" class="form-control" value="@Model.LastName" placeholder="Enter your last name" />
+            </div>
+
+
+            <div class="mb-3">
+                <label>Email</label>
+                <input type="email" name="newEmail" class="form-control" value="@Model.Email" />
+            </div>
+
+            <div class="mb-3">
+                <label>New Password</label>
+                <input type="password" name="newPassword" class="form-control" placeholder="Enter new password" />
+            </div>
+
+            <button type="submit" class="btn btn-success w-100">Save Changes</button>
+        </form>
+
+        <div id="alertMsg" class="mt-3 text-center"></div>
+    </div>
+</div>
+
+@section Scripts {
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <script>
+        function previewImage(e) {
+            const reader = new FileReader();
+            reader.onload = () => document.getElementById('preview').src = reader.result;
+            reader.readAsDataURL(e.target.files[0]);
+        }
+
+        $("#settingsForm").submit(function (e) {
+            e.preventDefault();
+            var formData = new FormData(this);
+            $.ajax({
+                url: '@Url.Action("UpdateSettings", "Admin")',
+                type: 'POST',
+                data: formData,
+                processData: false,
+                contentType: false,
+                success: function (res) {
+                    $("#alertMsg").html(
+                        `<div class="alert alert-${res.success ? 'success' : 'danger'}">${res.message}</div>`
+                    );
+
+                    // ✅ Refresh after successful update
+                    if (res.success) {
+                        setTimeout(() => location.reload(), 1500);
+                    }
+                }
+            });
+        });
+    </script>
+}

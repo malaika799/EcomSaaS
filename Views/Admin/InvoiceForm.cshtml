@@ -1,0 +1,1592 @@
+﻿@using EcomSaaS.Data
+@inject AppDbContext _context
+@{
+    ViewData["Title"] = ViewBag.IsEdit == true ? "Edit Invoice" : "New Invoice";
+    Layout = "_AdminLayout";
+
+    var settings = _context.DefaultSettings.FirstOrDefault();
+    bool isEdit = ViewBag.IsEdit is true;
+    int invoiceId = ViewBag.InvoiceId is int id ? id : 0;
+
+    string companyLogo = settings?.CompanyLogo ?? "/theme/img/logo.svg";
+    string companyName = settings?.CompanyName ?? "";
+    string companyAddr = settings?.Address ?? "";
+    string companyEmail = settings?.DefaultEmail ?? "";
+    string companyPhone = settings?.CompanyPhone ?? "";
+}
+
+<style>
+    /* ── Reset / root ─────────────────────────────────── */
+    :root {
+        --ink: #1a1d23;
+        --ink-light: #6b7280;
+        --border: #e5e7eb;
+        --surface: #f9fafb;
+        --primary: #6c5ce7;
+        --primary-bg: #f0eeff;
+        --success: #10b981;
+        --danger: #ef4444;
+        --radius: 8px;
+        --shadow: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+    }
+
+    /* ── Layout wrapper ───────────────────────────────── */
+    .inv-wrap {
+        max-width: 1240px;
+        margin: 0 auto;
+        padding: 0 0 60px;
+    }
+
+    /* ── Top bar ──────────────────────────────────────── */
+    .inv-topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 14px 0 18px;
+        border-bottom: 1px solid var(--border);
+        margin-bottom: 24px;
+    }
+
+        .inv-topbar .back-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 14px;
+            font-weight: 600;
+            color: var(--ink);
+            text-decoration: none;
+        }
+
+            .inv-topbar .back-link:hover {
+                color: var(--primary);
+            }
+
+    .inv-preview-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        color: var(--primary);
+        background: var(--primary-bg);
+        border: 1px solid #c4b5fd;
+        border-radius: 6px;
+        padding: 6px 14px;
+        cursor: pointer;
+        text-decoration: none;
+        transition: .15s;
+    }
+
+        .inv-preview-btn:hover {
+            background: #e0d9ff;
+        }
+
+    /* ── Card ─────────────────────────────────────────── */
+    .inv-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow);
+        padding: 28px 32px;
+        margin-bottom: 16px;
+    }
+
+    .inv-section-title {
+        font-size: 13px;
+        font-weight: 700;
+        color: var(--ink);
+        text-transform: uppercase;
+        letter-spacing: .06em;
+        margin-bottom: 18px;
+    }
+
+    /* ── Grid helpers ─────────────────────────────────── */
+    .inv-grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 14px;
+    }
+
+    .inv-grid-3 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr;
+        gap: 14px;
+    }
+
+    .inv-grid-4 {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 14px;
+    }
+
+    .span-2 {
+        grid-column: span 2;
+    }
+
+    /* ── Form controls ────────────────────────────────── */
+    .inv-label {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--ink-light);
+        display: block;
+        margin-bottom: 5px;
+    }
+
+    .inv-input, .inv-select, .inv-textarea {
+        width: 100%;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 8px 11px;
+        font-size: 13px;
+        color: var(--ink);
+        background: #fff;
+        transition: border-color .15s, box-shadow .15s;
+        outline: none;
+        box-sizing: border-box;
+    }
+
+        .inv-input:focus, .inv-select:focus, .inv-textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(108,92,231,.12);
+        }
+
+        .inv-input[readonly] {
+            background: var(--surface);
+            color: var(--ink-light);
+            cursor: default;
+        }
+
+    .inv-textarea {
+        resize: vertical;
+        min-height: 80px;
+    }
+
+    .inv-select {
+        cursor: pointer;
+    }
+
+    /* date input icon tint */
+    input[type="date"]::-webkit-calendar-picker-indicator {
+        opacity: .5;
+        cursor: pointer;
+    }
+
+    /* ── Toggle switch ────────────────────────────────── */
+    .inv-toggle {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 13px;
+        color: var(--ink);
+        cursor: pointer;
+    }
+
+        .inv-toggle input[type="checkbox"] {
+            display: none;
+        }
+
+    .inv-toggle-track {
+        width: 36px;
+        height: 20px;
+        border-radius: 10px;
+        background: #d1d5db;
+        position: relative;
+        transition: background .2s;
+    }
+
+    .inv-toggle input:checked + .inv-toggle-track {
+        background: var(--primary);
+    }
+
+    .inv-toggle-track::after {
+        content: '';
+        position: absolute;
+        top: 2px;
+        left: 2px;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        background: #fff;
+        box-shadow: 0 1px 3px rgba(0,0,0,.2);
+        transition: transform .2s;
+    }
+
+    .inv-toggle input:checked + .inv-toggle-track::after {
+        transform: translateX(16px);
+    }
+
+    /* ── Radio pill ───────────────────────────────────── */
+    .radio-pills {
+        display: flex;
+        gap: 8px;
+    }
+
+    .radio-pill {
+        position: relative;
+    }
+
+        .radio-pill input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .radio-pill label {
+            display: inline-block;
+            padding: 6px 16px;
+            border-radius: 20px;
+            border: 1px solid var(--border);
+            font-size: 13px;
+            cursor: pointer;
+            transition: .15s;
+            background: #fff;
+            color: var(--ink);
+        }
+
+        .radio-pill input:checked + label {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+    /* ── Logo box ─────────────────────────────────────── */
+    .inv-logo-box {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--surface);
+        padding: 20px;
+        text-align: center;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 4px;
+    }
+
+        .inv-logo-box img {
+            max-height: 60px;
+            max-width: 180px;
+            object-fit: contain;
+        }
+
+    .inv-logo-name {
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+        margin-top: 6px;
+    }
+
+    .inv-logo-meta {
+        font-size: 12px;
+        color: var(--ink-light);
+    }
+
+    /* ── Bill From / To panels ────────────────────────── */
+    .bill-panel {
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 20px;
+    }
+
+    .bill-panel-title {
+        font-size: 12px;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: .07em;
+        color: var(--ink-light);
+        margin-bottom: 14px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    /* ── Typeahead dropdown ───────────────────────────── */
+    .ta-wrap {
+        position: relative;
+    }
+
+    .ta-dropdown {
+        position: absolute;
+        top: calc(100% + 2px);
+        left: 0;
+        right: 0;
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        box-shadow: 0 8px 24px rgba(0,0,0,.12);
+        z-index: 9999;
+        max-height: 200px;
+        overflow-y: auto;
+        display: none;
+    }
+
+    .ta-item {
+        padding: 10px 14px;
+        cursor: pointer;
+        font-size: 13px;
+        color: var(--ink);
+        border-bottom: 1px solid var(--border);
+        transition: background .1s;
+    }
+
+        .ta-item:last-child {
+            border-bottom: none;
+        }
+
+        .ta-item:hover {
+            background: var(--primary-bg);
+        }
+
+        .ta-item small {
+            font-size: 11px;
+            color: var(--ink-light);
+            display: block;
+        }
+
+    /* ── Items table ──────────────────────────────────── */
+    .items-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 13px;
+    }
+
+        .items-table thead th {
+            background: var(--ink);
+            color: #fff;
+            padding: 10px 12px;
+            font-weight: 600;
+            font-size: 12px;
+            text-align: left;
+            white-space: nowrap;
+        }
+
+            .items-table thead th:first-child {
+                border-radius: 6px 0 0 0;
+            }
+
+            .items-table thead th:last-child {
+                border-radius: 0 6px 0 0;
+            }
+
+        .items-table tbody tr {
+            border-bottom: 1px solid var(--border);
+        }
+
+            .items-table tbody tr:last-child {
+                border-bottom: none;
+            }
+
+        .items-table td {
+            padding: 7px 8px;
+            vertical-align: middle;
+        }
+
+        .items-table .cell-input {
+            border: 1px solid transparent;
+            border-radius: 4px;
+            padding: 5px 8px;
+            font-size: 13px;
+            color: var(--ink);
+            width: 100%;
+            background: transparent;
+            transition: border-color .15s;
+            outline: none;
+        }
+
+            .items-table .cell-input:focus {
+                border-color: var(--primary);
+                background: #fff;
+            }
+
+        .items-table .amt-cell {
+            font-weight: 600;
+            color: var(--ink);
+            text-align: right;
+            padding-right: 14px;
+        }
+
+        .items-table .del-btn {
+            background: none;
+            border: none;
+            cursor: pointer;
+            color: #d1d5db;
+            padding: 4px 6px;
+            border-radius: 4px;
+        }
+
+            .items-table .del-btn:hover {
+                color: var(--danger);
+                background: #fef2f2;
+            }
+
+    .items-empty {
+        text-align: center;
+        padding: 36px 0;
+        color: var(--ink-light);
+        font-size: 13px;
+    }
+
+        .items-empty i {
+            font-size: 28px;
+            display: block;
+            margin-bottom: 6px;
+            opacity: .4;
+        }
+
+    .add-row-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 13px;
+        color: var(--primary);
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+        margin-top: 10px;
+    }
+
+        .add-row-link:hover {
+            color: #4f3ec8;
+        }
+
+    /* ── Summary panel ────────────────────────────────── */
+    .summary-panel {
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        padding: 18px 22px;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 10px;
+        font-size: 13px;
+    }
+
+        .summary-row .s-label {
+            color: var(--ink-light);
+        }
+
+        .summary-row .s-val {
+            font-weight: 600;
+            color: var(--ink);
+        }
+
+        .summary-row.tax-row .s-val {
+            color: #0891b2;
+        }
+
+    .summary-divider {
+        border: none;
+        border-top: 1px solid var(--border);
+        margin: 12px 0;
+    }
+
+    .summary-total {
+        display: flex;
+        justify-content: space-between;
+        font-size: 16px;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .summary-words {
+        font-size: 11px;
+        color: var(--ink-light);
+        margin-top: 6px;
+        font-style: italic;
+    }
+
+    .summary-extra-disc {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 10px;
+    }
+
+        .summary-extra-disc .inv-input {
+            width: 100px;
+            text-align: right;
+        }
+
+    /* ── Notes / Extra info tabs ──────────────────────── */
+    .extra-tabs {
+        display: flex;
+        gap: 0;
+        margin-bottom: 14px;
+    }
+
+    .extra-tab-btn {
+        padding: 7px 18px;
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        color: var(--ink-light);
+        transition: .15s;
+    }
+
+        .extra-tab-btn:first-child {
+            border-radius: 6px 0 0 6px;
+        }
+
+        .extra-tab-btn:last-child {
+            border-radius: 0 6px 6px 0;
+            border-left: none;
+        }
+
+        .extra-tab-btn.active {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+        }
+
+    /* ── Signature box ────────────────────────────────── */
+    .sig-box {
+        border: 1px dashed var(--border);
+        border-radius: var(--radius);
+        min-height: 80px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        position: relative;
+        overflow: hidden;
+        background: var(--surface);
+        flex-direction: column;
+        gap: 4px;
+    }
+
+        .sig-box span {
+            font-size: 12px;
+            color: var(--ink-light);
+        }
+
+        .sig-box input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        .sig-box img {
+            max-height: 70px;
+            object-fit: contain;
+        }
+
+    /* ── Action bar ───────────────────────────────────── */
+    .inv-actions {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 18px 0 0;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .btn-cancel {
+        padding: 9px 20px;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        background: #fff;
+        color: var(--ink-light);
+        font-size: 13px;
+        font-weight: 500;
+        cursor: pointer;
+        text-decoration: none;
+    }
+
+    .btn-draft {
+        padding: 9px 20px;
+        border: 1px solid var(--primary);
+        border-radius: 6px;
+        background: var(--primary-bg);
+        color: var(--primary);
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        padding: 9px 24px;
+        border: none;
+        border-radius: 6px;
+        background: var(--primary);
+        color: #fff;
+        font-size: 13px;
+        font-weight: 600;
+        cursor: pointer;
+        min-width: 130px;
+    }
+
+        .btn-save:disabled, .btn-draft:disabled {
+            opacity: .6;
+            cursor: not-allowed;
+        }
+
+    /* ── Product search bar ───────────────────────────── */
+    .prod-search-wrap {
+        display: flex;
+        gap: 8px;
+        align-items: flex-start;
+        margin-bottom: 14px;
+    }
+
+        .prod-search-wrap .ta-wrap {
+            flex: 1;
+        }
+
+    /* ── Additional charges row ───────────────────────── */
+    .charge-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+        .charge-row .charge-label {
+            color: var(--ink-light);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .charge-row .inv-input {
+            width: 90px;
+            text-align: right;
+        }
+
+    .add-charge-link {
+        font-size: 12px;
+        color: var(--primary);
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+    }
+
+    /* ── Round off toggle row ─────────────────────────── */
+    .round-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 8px;
+        font-size: 13px;
+    }
+
+    /* Responsive ─────────────────────────────────────── */
+    @@media (max-width: 900px) {
+        .inv-grid-2, .inv-grid-3, .inv-grid-4 {
+            grid-template-columns: 1fr 1fr;
+        }
+
+        .inv-card {
+            padding: 18px 16px;
+        }
+    }
+
+    @@media (max-width: 600px) {
+        .inv-grid-2, .inv-grid-3, .inv-grid-4 {
+            grid-template-columns: 1fr;
+        }
+
+        .span-2 {
+            grid-column: span 1;
+        }
+    }
+</style>
+
+<div class="inv-wrap">
+
+    <!-- ── Top bar ─────────────────────────────────────── -->
+    <div class="inv-topbar">
+        <a asp-controller="Admin" asp-action="Invoices" class="back-link">
+            <i class="isax isax-arrow-left"></i> Invoice
+        </a>
+        <a href="#" id="previewBtn" class="inv-preview-btn">
+            <i class="isax isax-eye"></i> Preview
+        </a>
+        
+
+    </div>
+
+    <form id="invoiceForm" autocomplete="off">
+        @Html.AntiForgeryToken()
+        <input type="hidden" id="hdnInvoiceId" value="@invoiceId">
+
+        <!-- ══ SECTION 1: Invoice Details + Logo ════════ -->
+        <div class="inv-card">
+            <div style="display:grid; grid-template-columns:1fr auto; gap:32px; align-items:start;">
+
+                <!-- Left: Invoice meta -->
+                <div>
+                    <p class="inv-section-title">Invoice Details</p>
+                    <div class="inv-grid-2" style="margin-bottom:14px;">
+                        <div>
+                            <label class="inv-label">Invoice Number</label>
+                            <input type="text" id="invoiceNumber" class="inv-input" readonly placeholder="Auto-generated">
+                        </div>
+                        <div>
+                            <label class="inv-label">Reference Number</label>
+                            <input type="text" id="referenceNumber" class="inv-input" placeholder="e.g. PO-2024-001">
+                        </div>
+                    </div>
+
+                    <div class="inv-grid-2" style="margin-bottom:14px;">
+                        <div>
+                            <label class="inv-label">Invoice Date <span style="color:var(--danger)">*</span></label>
+                            <input type="date" id="invoiceDate" class="inv-input" required>
+                        </div>
+                        <div id="dueDateWrap">
+                            <label class="inv-label">Due Date</label>
+                            <input type="date" id="dueDate" class="inv-input">
+                        </div>
+                    </div>
+
+                    <!-- Add due date toggle -->
+                    <div style="margin-bottom:14px;">
+                        <label class="inv-toggle">
+                            <input type="checkbox" id="showDueDateToggle" checked>
+                            <span class="inv-toggle-track"></span>
+                            <span>Add Due Date</span>
+                        </label>
+                    </div>
+
+                    <!-- Recurring toggle -->
+                    <div style="margin-bottom:14px; display:flex; align-items:center; gap:18px; flex-wrap:wrap;">
+                        <label class="inv-toggle">
+                            <input type="checkbox" id="recurringToggle">
+                            <span class="inv-toggle-track"></span>
+                            <span>Recurring</span>
+                        </label>
+                        <div id="recurringOpts" style="display:none; display:flex; gap:8px; align-items:center;">
+                            <select id="recurringFreq" class="inv-select" style="width:120px;">
+                                <option value="Monthly">Monthly</option>
+                                <option value="Weekly">Weekly</option>
+                                <option value="Quarterly">Quarterly</option>
+                                <option value="Yearly">Yearly</option>
+                            </select>
+                            <select id="recurringCount" class="inv-select" style="width:100px;">
+                                <option value="1">1 Month</option>
+                                <option value="3">3 Months</option>
+                                <option value="6">6 Months</option>
+                                <option value="12">12 Months</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="inv-grid-3">
+                        <div>
+                            <label class="inv-label">Status</label>
+                            <select id="invoiceStatus" class="inv-select">
+                                <option value="Unpaid">Unpaid</option>
+                                <option value="Paid">Paid</option>
+                                <option value="Partially Paid">Partially Paid</option>
+                                <option value="Overdue">Overdue</option>
+                                <option value="Cancelled">Cancelled</option>
+                                <option value="Draft">Draft</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="inv-label">Currency</label>
+                            <select id="currency" class="inv-select">
+                                <option value="USD">$ USD</option>
+                                <option value="EUR">€ EUR</option>
+                                <option value="GBP">£ GBP</option>
+                                <option value="PKR">₨ PKR</option>
+                                <option value="INR">₹ INR</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="inv-label">Payment Method</label>
+                            <select id="paymentMethod" class="inv-select">
+                                <option value="">— Select —</option>
+                                <option value="Cash">Cash</option>
+                                <option value="Bank Transfer">Bank Transfer</option>
+                                <option value="Credit Card">Credit Card</option>
+                                <option value="Stripe">Stripe</option>
+                                <option value="COD">Cash on Delivery</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right: Logo -->
+                <div style="width:260px;">
+                    <div class="inv-logo-box">
+                        <img id="companyLogoImg" src="@companyLogo" alt="@companyName"
+                             onerror="this.style.display='none'" style="max-height:56px;">
+                        @if (!string.IsNullOrEmpty(companyName))
+                        {
+                            <p class="inv-logo-name">@companyName</p>
+                        }
+                        @if (!string.IsNullOrEmpty(companyEmail))
+                        {
+                            <p class="inv-logo-meta">@companyEmail</p>
+                        }
+                        @if (!string.IsNullOrEmpty(companyPhone))
+                        {
+                            <p class="inv-logo-meta">@companyPhone</p>
+                        }
+                    </div>
+
+                    <div style="margin-top:12px; display:flex; align-items:center; justify-content:space-between;">
+                        <label class="inv-label" style="margin:0;">Enable Tax</label>
+                        <label class="inv-toggle">
+                            <input type="checkbox" id="enableTax" checked>
+                            <span class="inv-toggle-track"></span>
+                        </label>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ══ SECTION 2: Bill From / Bill To ═══════════ -->
+        <div class="inv-card">
+            <div class="inv-grid-2">
+
+                <!-- Bill From -->
+                <div class="bill-panel">
+                    <div class="bill-panel-title">
+                        <i class="isax isax-buildings" style="color:var(--primary)"></i>Bill From
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <label class="inv-label">Billed By</label>
+                        <select id="billedBy" class="inv-select">
+                            <option value="">— Select —</option>
+                            <option value="company" selected>@companyName</option>
+                        </select>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <label class="inv-label">Company Name</label>
+                        <input type="text" id="fromCompany" class="inv-input" value="@companyName" placeholder="Your company" readonly>
+                    </div>
+                    <div style="margin-bottom:10px;">
+                        <label class="inv-label">Address</label>
+                        <textarea id="fromAddress" class="inv-textarea" rows="2" readonly>@companyAddr</textarea>
+                    </div>
+                    <div class="inv-grid-2">
+                        <div>
+                            <label class="inv-label">Email</label>
+                            <input type="email" id="fromEmail" class="inv-input" value="@companyEmail" readonly>
+                        </div>
+                        <div>
+                            <label class="inv-label">Phone</label>
+                            <input type="text" id="fromPhone" class="inv-input" value="@companyPhone" readonly>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bill To -->
+                <div class="bill-panel">
+                    <div class="bill-panel-title" style="justify-content:space-between;">
+                        <span><i class="isax isax-user" style="color:var(--primary)"></i> Bill To</span>
+                        <a href="javascript:void(0);" id="addNewCustomerBtn"
+                           style="font-size:12px; color:var(--primary); font-weight:600; display:inline-flex; align-items:center; gap:4px;">
+                            <i class="isax isax-add-circle5"></i>Add New
+                        </a>
+                    </div>
+
+                    <!-- Customer search -->
+                    <div class="ta-wrap" style="margin-bottom:10px;">
+                        <label class="inv-label">Customer Name</label>
+                        <div style="position:relative;">
+                            <select id="customerSelect" class="inv-select">
+                                <option value="">— Select Customer —</option>
+                            </select>
+                            <div class="ta-dropdown" id="customerDropdown"></div>
+                        </div>
+                        <input type="hidden" id="toCustomerId">
+                    </div>
+
+                    <div class="inv-grid-2" style="margin-bottom:0;">
+                        <div>
+                            <label class="inv-label">Full Name <span style="color:var(--danger)">*</span></label>
+                            <input type="text" id="toName" class="inv-input" placeholder="Customer name" required>
+                        </div>
+                        <div>
+                            <label class="inv-label">Email</label>
+                            <input type="email" id="toEmail" class="inv-input" placeholder="customer@email.com">
+                        </div>
+                        <div>
+                            <label class="inv-label">Phone</label>
+                            <input type="text" id="toPhone" class="inv-input" placeholder="+1 234 567 8900">
+                        </div>
+                        <div>
+                            <label class="inv-label">Address</label>
+                            <input type="text" id="toAddress" class="inv-input" placeholder="Billing address">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- ══ SECTION 3: Items & Details ════════════════ -->
+        <div class="inv-card">
+            <p class="inv-section-title">
+                <i class="isax isax-box" style="color:var(--primary); font-size:15px;"></i>
+                Items &amp; Details
+            </p>
+
+            <!-- Item type radio -->
+            <div style="margin-bottom:14px;">
+                <label class="inv-label">Item Type</label>
+                <div class="radio-pills">
+                    <div class="radio-pill">
+                        <input type="radio" name="itemType" id="typeProduct" value="Product" checked>
+                        <label for="typeProduct">Product</label>
+                    </div>
+                    <div class="radio-pill">
+                        <input type="radio" name="itemType" id="typeService" value="Service">
+                        <label for="typeService">Service</label>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product search -->
+            <div class="prod-search-wrap">
+                <div class="ta-wrap">
+                    <label class="inv-label">Products / Services</label>
+                    <input type="text" id="productSearch" class="inv-input"
+                           placeholder="Search product to add…" autocomplete="off">
+                    <div class="ta-dropdown" id="productDropdown"></div>
+                </div>
+                <div style="padding-top:20px;">
+                    <button type="button" id="addProductBtn" class="btn-save" style="padding:9px 16px; min-width:auto; white-space:nowrap;">
+                        <i class="isax isax-add"></i> Add Item
+                    </button>
+                </div>
+            </div>
+
+            <!-- Items table -->
+            <div style="border:1px solid var(--border); border-radius:var(--radius); overflow:hidden; margin-bottom:12px;">
+                <table class="items-table" id="itemsTable">
+                    <thead>
+                        <tr>
+                            <th style="width:28%;">Product / Service</th>
+                            <th style="width:8%;">Quantity</th>
+                            <th style="width:7%;">Unit</th>
+                            <th style="width:12%;">Rate</th>
+                            <th style="width:10%;">Discount</th>
+                            <th style="width:9%;">Tax (%)</th>
+                            <th style="width:12%; text-align:right; padding-right:14px;">Amount</th>
+                            <th style="width:4%;"></th>
+                        </tr>
+                    </thead>
+                    <tbody id="itemsBody">
+                        <tr id="emptyRow">
+                            <td colspan="8">
+                                <div class="items-empty">
+                                    <i class="isax isax-box"></i>
+                                    No items yet — search above or click "Add Custom Row"
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+
+            <a href="javascript:void(0);" id="addBlankRow" class="add-row-link">
+                <i class="isax isax-add-circle5"></i> Add New
+            </a>
+        </div>
+
+        <!-- ══ SECTION 4: Extra Info + Summary ═══════════ -->
+        <div class="inv-card">
+            <div style="display:grid; grid-template-columns:1.1fr 0.9fr; gap:32px; align-items:start;">
+
+                <!-- Extra Information (Notes / Terms) -->
+                <div>
+                    <p class="inv-section-title">Extra Information</p>
+
+                    <div class="extra-tabs" id="extraTabs">
+                        <button type="button" class="extra-tab-btn active" data-tab="notes">
+                            <i class="isax isax-document-text"></i> Add Notes
+                        </button>
+                        <button type="button" class="extra-tab-btn" data-tab="terms">
+                            <i class="isax isax-document"></i> Add Terms &amp; Conditions
+                        </button>
+                        <button type="button" class="extra-tab-btn" data-tab="bank">
+                            <i class="isax isax-bank"></i> Bank Details
+                        </button>
+                    </div>
+
+                    <div id="tabNotes">
+                        <label class="inv-label">Additional Notes</label>
+                        <textarea id="invoiceNotes" class="inv-textarea" rows="4"
+                                  placeholder="e.g. Thank you for your business!"></textarea>
+                    </div>
+                    <div id="tabTerms" style="display:none;">
+                        <label class="inv-label">Terms &amp; Conditions</label>
+                        <textarea id="invoiceTerms" class="inv-textarea" rows="4"
+                                  placeholder="e.g. Payment due within 30 days."></textarea>
+                    </div>
+                    <div id="tabBank" style="display:none;">
+                        <label class="inv-label">Bank Details</label>
+                        <textarea id="bankDetails" class="inv-textarea" rows="4"
+                                  placeholder="Bank Name, Account Number, IBAN…"></textarea>
+                    </div>
+
+                    <!-- Signature -->
+                    <div style="margin-top:20px;">
+                        <label class="inv-label">Signature</label>
+                        <div style="display:flex; gap:10px; align-items:center; margin-bottom:8px;">
+                            <select id="sigSelect" class="inv-select" style="width:180px;">
+                                <option value="">Select Signature</option>
+                                <option value="upload">Upload Image</option>
+                                <option value="draw">Draw</option>
+                            </select>
+                        </div>
+                        <div class="sig-box" id="sigBox">
+                            <i class="isax isax-image" style="font-size:22px; color:#d1d5db;"></i>
+                            <span>Click to upload signature</span>
+                            <input type="file" id="sigFile" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;">
+                        </div>
+                        <div style="margin-top:8px;">
+                            <label class="inv-label">Signature Name</label>
+                            <input type="text" id="sigName" class="inv-input" placeholder="Admin">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Summary -->
+                <div>
+                    <p class="inv-section-title">Summary</p>
+                    <div class="summary-panel">
+
+                        <div class="summary-row">
+                            <span class="s-label">Amount</span>
+                            <span class="s-val" id="summarySubtotal">$0.00</span>
+                        </div>
+                        <div class="summary-row tax-row" id="cgstRow" style="display:none;">
+                            <span class="s-label">CGST (9%)</span>
+                            <span class="s-val" id="summaryCGST">$0.00</span>
+                        </div>
+                        <div class="summary-row tax-row" id="sgstRow" style="display:none;">
+                            <span class="s-label">SGST (9%)</span>
+                            <span class="s-val" id="summarySGST">$0.00</span>
+                        </div>
+                        <div class="summary-row tax-row" id="taxRow">
+                            <span class="s-label">Tax</span>
+                            <span class="s-val" id="summaryTax">+$0.00</span>
+                        </div>
+                        <div class="summary-row" id="discRow">
+                            <span class="s-label">Item Discounts</span>
+                            <span class="s-val" style="color:#f59e0b;" id="summaryDiscount">-$0.00</span>
+                        </div>
+
+                        <!-- Additional charges -->
+                        <div id="additionalCharges"></div>
+                        <a href="javascript:void(0);" id="addChargeLink" class="add-charge-link" style="margin-bottom:10px; display:inline-flex;">
+                            <i class="isax isax-add-circle5"></i> Add Additional Charges
+                        </a>
+
+                        <!-- Extra discount % -->
+                        <div class="summary-extra-disc">
+                            <span class="s-label" style="flex:1;">Discount</span>
+                            <input type="number" id="extraDiscount" class="inv-input" value="0" min="0" max="100" step="0.01" style="width:80px; text-align:right;">
+                            <span style="font-size:12px; color:var(--ink-light);">%</span>
+                        </div>
+                        <div class="summary-row" id="extraDiscRow">
+                            <span class="s-label">Extra Discount</span>
+                            <span class="s-val" style="color:#f59e0b;" id="summaryExtraDiscount">-$0.00</span>
+                        </div>
+
+                        <!-- Round off -->
+                        <div class="round-row">
+                            <span class="s-label">Round Off Total</span>
+                            <label class="inv-toggle">
+                                <input type="checkbox" id="roundOff">
+                                <span class="inv-toggle-track"></span>
+                            </label>
+                        </div>
+                        <div class="summary-row" id="roundOffRow" style="display:none;">
+                            <span class="s-label">Round Off</span>
+                            <span class="s-val" id="summaryRoundOff">$0.00</span>
+                        </div>
+
+                        <hr class="summary-divider">
+                        <div class="summary-total">
+                            <span id="summaryTotalLabel">Total (USD)</span>
+                            <span id="summaryTotal">$0.00</span>
+                        </div>
+                        <div class="summary-words" id="totalInWords">Zero Dollars</div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+        <!-- ══ Action bar ══════════════════════════════════ -->
+        <div class="inv-actions">
+            <a asp-controller="Admin" asp-action="Invoices" class="btn-cancel">Cancel</a>
+            <div style="display:flex; gap:10px;">
+                <button type="button" class="btn-draft" id="saveDraftBtn">
+                    <i class="isax isax-document me-1"></i>Save as Draft
+                </button>
+                <button type="button" class="btn-save" id="saveBtn">
+                    <i class="isax isax-tick-circle me-1"></i>
+                    @(isEdit ? "Update Invoice" : "Save Invoice")
+                </button>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+@section Scripts {
+    <script>
+        /* ── Config ─────────────────────────────────────────── */
+        const IS_EDIT  = @Json.Serialize(isEdit);
+        const EDIT_ID  = @Json.Serialize(invoiceId);
+        const BTN_ORIG = IS_EDIT ? 'Update Invoice' : 'Save Invoice';
+        const SYMS     = { USD:'$', EUR:'€', GBP:'£', PKR:'₨', INR:'₹' };
+        const sym      = () => SYMS[$('#currency').val()] || '$';
+
+        /* ── State ──────────────────────────────────────────── */
+        let items = [], selProduct = null, extraCharges = [];
+
+        /* ── Boot ───────────────────────────────────────────── */
+        
+        $(document).ready(function () {
+            setDefaults();
+                    // Preview button — points to the saved invoice after load
+            if (IS_EDIT && EDIT_ID > 0) {
+                $('#previewBtn').attr('href', '/Admin/InvoiceDetails?id=' + EDIT_ID);
+            } else {
+                $('#previewBtn').on('click', function(e) {
+                    e.preventDefault();
+                    toastr.info('Save the invoice first to preview it.');
+                });
+            }
+            if (IS_EDIT && EDIT_ID > 0) loadForEdit(EDIT_ID);
+            else autoInvNum();
+
+            bindToggleDueDate();
+            bindRecurring();
+            bindCustomerSelect();
+            bindProductSearch();
+            bindItemsTable();
+            bindExtraTabs();
+            bindSignature();
+            bindSummaryControls();
+            bindSave();
+            bindAddCharge();
+            loadCustomerDropdown();
+        });
+
+        /* ── Defaults ───────────────────────────────────────── */
+        function setDefaults() {
+            const today = new Date().toISOString().split('T')[0];
+            if (!$('#invoiceDate').val()) $('#invoiceDate').val(today);
+            const d = new Date(); d.setDate(d.getDate() + 7);
+            if (!$('#dueDate').val()) $('#dueDate').val(d.toISOString().split('T')[0]);
+        }
+        function autoInvNum() {
+            $('#invoiceNumber').val('INV-' + Date.now().toString().slice(-6));
+        }
+
+        /* ── Load for edit ──────────────────────────────────── */
+        function loadForEdit(id) {
+            $.get('/Admin/GetInvoiceForEdit', { id }, function (d) {
+                if (!d) { toastr.error('Invoice not found.'); return; }
+                $('#invoiceNumber').val(d.invoiceNumber   || '');
+                $('#referenceNumber').val(d.referenceNumber || '');
+                $('#invoiceDate').val((d.invoiceDate||'').split('T')[0]);
+                $('#dueDate').val((d.dueDate||'').split('T')[0]);
+                trySet('#invoiceStatus', d.status);
+                trySet('#currency',      d.currency);
+                trySet('#paymentMethod', d.paymentMethod);
+                $('#fromCompany').val(d.fromCompany || '');
+                $('#fromAddress').val(d.fromAddress || '');
+                $('#fromEmail').val(d.fromEmail     || '');
+                $('#fromPhone').val(d.fromPhone     || '');
+                $('#toCustomerId').val(d.customerId      || '');
+                $('#toName').val(d.customerName          || '');
+                $('#toEmail').val(d.customerEmail        || '');
+                $('#toPhone').val(d.customerPhone        || '');
+                $('#toAddress').val(d.customerAddress    || '');
+                $('#invoiceNotes').val(d.notes  || '');
+                $('#invoiceTerms').val(d.terms  || '');
+                $('#extraDiscount').val(d.extraDiscount || 0);
+                if (d.enableTax === false) $('#enableTax').prop('checked', false);
+                items = (d.items||[]).map(i => ({
+                    name: i.name, qty: i.qty, unit: i.unit,
+                    rate: i.rate, discount: i.discount, tax: i.tax
+                }));
+                renderItemsTable(); recalc();
+                updateTotalLabel();
+            }).fail(() => toastr.error('Failed to load invoice.'));
+        }
+        function trySet(sel, val) { if (val) $(sel).val(val); }
+
+        /* ── Toggle due date ────────────────────────────────── */
+        function bindToggleDueDate() {
+            $('#showDueDateToggle').on('change', function () {
+                $('#dueDateWrap').toggle(this.checked);
+            });
+        }
+
+        /* ── Recurring ──────────────────────────────────────── */
+        function bindRecurring() {
+            $('#recurringToggle').on('change', function () {
+                $('#recurringOpts').toggle(this.checked);
+            });
+        }
+
+        /* ── Load customers into select ─────────────────────── */
+        function loadCustomerDropdown() {
+            $.get('/Admin/SearchCustomers', { q: '' }, list => {
+                if (!list || !list.length) return;
+                list.forEach(c => {
+                    $('#customerSelect').append(
+                        `<option value="${c.id}" data-name="${esc(c.fullName)}" data-email="${esc(c.email)}" data-phone="${esc(c.phone||'')}" data-addr="${esc(c.address||'')}">${esc(c.fullName)}</option>`
+                    );
+                });
+            });
+        }
+
+        /* ── Customer select ────────────────────────────────── */
+        function bindCustomerSelect() {
+            $('#customerSelect').on('change', function () {
+                const $opt = $(this).find('option:selected');
+                if (!$opt.val()) return;
+                $('#toCustomerId').val($opt.val());
+                $('#toName').val($opt.data('name')  || '');
+                $('#toEmail').val($opt.data('email') || '');
+                $('#toPhone').val($opt.data('phone') || '');
+                $('#toAddress').val($opt.data('addr') || '');
+            });
+        }
+
+        /* ── Product search ─────────────────────────────────── */
+        function bindProductSearch() {
+            let t;
+            $('#productSearch').on('input', function () {
+                clearTimeout(t); selProduct = null;
+                const q = $(this).val().trim();
+                if (!q) { $('#productDropdown').hide(); return; }
+                t = setTimeout(() => {
+                    $.get('/Admin/SearchProducts', { q }, list => {
+                        const $dd = $('#productDropdown').empty().show();
+                        if (!list.length) {
+                            $dd.append('<div class="ta-item" style="color:#9ca3af;">No products found</div>');
+                            return;
+                        }
+                        list.forEach(p => {
+                            $('<div class="ta-item">')
+                                .html(`<strong>${esc(p.name)}</strong>
+                                       <span style="float:right;color:var(--primary);font-weight:600;">${sym()}${(+p.price).toFixed(2)}</span>
+                                       <small>Stock: ${p.stock}</small>`)
+                                .on('click', () => {
+                                    selProduct = p;
+                                    $('#productSearch').val(p.name);
+                                    $('#productDropdown').hide();
+                                }).appendTo($dd);
+                        });
+                    });
+                }, 280);
+            });
+
+            $('#addProductBtn').on('click', doAddProduct);
+            $('#productSearch').on('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); doAddProduct(); } });
+            $(document).on('click', e => {
+                if (!$(e.target).closest('#productSearch,#productDropdown').length) $('#productDropdown').hide();
+            });
+        }
+
+        function doAddProduct() {
+            const name = $('#productSearch').val().trim();
+            if (!name) return;
+            selProduct
+                ? addItem(selProduct.name, 1, 'Pcs', selProduct.price, 0, 0)
+                : addItem(name, 1, 'Pcs', 0, 0, 0);
+            selProduct = null;
+            $('#productSearch').val('');
+            $('#productDropdown').hide();
+        }
+
+        /* ── Items table ────────────────────────────────────── */
+        function addItem(name, qty, unit, rate, discount, tax) {
+            items.push({ name, qty, unit, rate, discount, tax });
+            renderItemsTable(); recalc();
+        }
+
+        function renderItemsTable() {
+            const $b = $('#itemsBody').empty();
+            if (!items.length) {
+                $b.html(`<tr id="emptyRow"><td colspan="8">
+                    <div class="items-empty">
+                        <i class="isax isax-box"></i>
+                        No items yet — search above or click "Add New"
+                    </div></td></tr>`);
+                return;
+            }
+            items.forEach((item, idx) => {
+                const a = calcAmt(item);
+                $b.append(`
+                <tr data-idx="${idx}">
+                    <td><input class="cell-input item-name" value="${esc(item.name)}" placeholder="Product / Service"></td>
+                    <td><input class="cell-input item-qty" type="number" value="${item.qty}" min="0.01" step="0.01" style="width:70px;"></td>
+                    <td><input class="cell-input item-unit" value="${esc(item.unit)}" placeholder="Pcs" style="width:56px;"></td>
+                    <td><input class="cell-input item-rate" type="number" value="${item.rate}" min="0" step="0.01" style="width:90px;"></td>
+                    <td><input class="cell-input item-discount" type="number" value="${item.discount}" min="0" max="100" step="0.01" style="width:70px;"></td>
+                    <td><input class="cell-input item-tax" type="number" value="${item.tax}" min="0" max="100" step="0.01" style="width:65px;"></td>
+                    <td class="amt-cell">${sym()}${a.toFixed(2)}</td>
+                    <td><button type="button" class="del-btn remove-row"><i class="isax isax-close-circle"></i></button></td>
+                </tr>`);
+            });
+        }
+
+        function calcAmt(item) {
+            const base = (item.qty || 0) * (item.rate || 0);
+            const disc = base * ((item.discount || 0) / 100);
+            const after = base - disc;
+            const tax = $('#enableTax').is(':checked') ? after * ((item.tax || 0) / 100) : 0;
+            return after + tax;
+        }
+
+        function bindItemsTable() {
+            $(document).on('input', '#itemsBody input', function () {
+                const idx = parseInt($(this).closest('tr').data('idx'));
+                if (isNaN(idx)) return;
+                const $r = $(`#itemsBody tr[data-idx="${idx}"]`);
+                items[idx] = {
+                    name:     $r.find('.item-name').val(),
+                    qty:      parseFloat($r.find('.item-qty').val())      || 0,
+                    unit:     $r.find('.item-unit').val(),
+                    rate:     parseFloat($r.find('.item-rate').val())     || 0,
+                    discount: parseFloat($r.find('.item-discount').val()) || 0,
+                    tax:      parseFloat($r.find('.item-tax').val())      || 0,
+                };
+                $r.find('.amt-cell').text(sym() + calcAmt(items[idx]).toFixed(2));
+                recalc();
+            });
+
+            $(document).on('click', '.remove-row', function () {
+                items.splice(parseInt($(this).closest('tr').data('idx')), 1);
+                renderItemsTable(); recalc();
+            });
+
+            $('#addBlankRow').on('click', () => addItem('', 1, 'Pcs', 0, 0, 0));
+        }
+
+        /* ── Extra tabs ─────────────────────────────────────── */
+        function bindExtraTabs() {
+            $('#extraTabs .extra-tab-btn').on('click', function () {
+                $('#extraTabs .extra-tab-btn').removeClass('active');
+                $(this).addClass('active');
+                $('#tabNotes, #tabTerms, #tabBank').hide();
+                const t = $(this).data('tab');
+                if (t === 'notes')  $('#tabNotes').show();
+                if (t === 'terms')  $('#tabTerms').show();
+                if (t === 'bank')   $('#tabBank').show();
+            });
+        }
+
+        /* ── Signature ──────────────────────────────────────── */
+        function bindSignature() {
+            $('#sigFile').on('change', function () {
+                const file = this.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = e => {
+                    $('#sigBox').html(`<img src="${e.target.result}" style="max-height:70px;"><input type="file" id="sigFile" accept="image/*" style="position:absolute;inset:0;opacity:0;cursor:pointer;">`);
+                    $('#sigFile').on('change', arguments.callee);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        /* ── Additional charges ─────────────────────────────── */
+        function bindAddCharge() {
+            $('#addChargeLink').on('click', function () {
+                const idx = extraCharges.length;
+                extraCharges.push({ label: '', amount: 0 });
+                $('#additionalCharges').append(`
+                <div class="charge-row" data-cidx="${idx}">
+                    <input class="inv-input charge-label-inp" value="" placeholder="Charge name" style="flex:1; margin-right:8px;">
+                    <input class="inv-input charge-amt-inp" type="number" value="0" min="0" step="0.01" style="width:90px; text-align:right;">
+                    <button type="button" class="del-btn del-charge" style="margin-left:6px;"><i class="isax isax-close-circle"></i></button>
+                </div>`);
+            });
+
+            $(document).on('input', '.charge-label-inp, .charge-amt-inp', function () {
+                const $row = $(this).closest('.charge-row');
+                const idx = parseInt($row.data('cidx'));
+                extraCharges[idx] = {
+                    label:  $row.find('.charge-label-inp').val(),
+                    amount: parseFloat($row.find('.charge-amt-inp').val()) || 0
+                };
+                recalc();
+            });
+
+            $(document).on('click', '.del-charge', function () {
+                const idx = parseInt($(this).closest('.charge-row').data('cidx'));
+                extraCharges.splice(idx, 1);
+                $(this).closest('.charge-row').remove();
+                // re-index
+                $('#additionalCharges .charge-row').each((i, el) => $(el).attr('data-cidx', i));
+                recalc();
+            });
+        }
+
+        /* ── Summary controls ───────────────────────────────── */
+        function bindSummaryControls() {
+            $('#extraDiscount, #enableTax, #currency, #roundOff').on('change input', () => {
+                renderItemsTable(); recalc(); updateTotalLabel();
+            });
+        }
+
+        function updateTotalLabel() {
+            const cur = $('#currency').val() || 'USD';
+            $('#summaryTotalLabel').text(`Total (${cur})`);
+        }
+
+        /* ── Recalc totals ──────────────────────────────────── */
+        function recalc() {
+            const s = sym();
+            const taxOn   = $('#enableTax').is(':checked');
+            const roundOn = $('#roundOff').is(':checked');
+            const extra   = parseFloat($('#extraDiscount').val()) || 0;
+
+            let sub = 0, disc = 0, tax = 0;
+            items.forEach(item => {
+                const base  = (item.qty || 0) * (item.rate || 0);
+                const d     = base * ((item.discount || 0) / 100);
+                const after = base - d;
+                sub  += base;
+                disc += d;
+                tax  += taxOn ? after * ((item.tax || 0) / 100) : 0;
+            });
+
+            const chargesTotal = extraCharges.reduce((acc, c) => acc + (c.amount || 0), 0);
+            const afterItems   = sub - disc + tax + chargesTotal;
+            const extraAmt     = afterItems * (extra / 100);
+            let   total        = afterItems - extraAmt;
+
+            let roundOff = 0;
+            if (roundOn) { roundOff = Math.round(total) - total; total = Math.round(total); }
+
+            $('#summarySubtotal').text(s + sub.toFixed(2));
+            $('#summaryDiscount').text('-' + s + disc.toFixed(2));
+            $('#summaryTax').text('+' + s + tax.toFixed(2));
+            $('#summaryExtraDiscount').text('-' + s + extraAmt.toFixed(2));
+            $('#summaryTotal').text(s + total.toFixed(2));
+            $('#summaryRoundOff').text(roundOff >= 0 ? '+' + s + roundOff.toFixed(2) : '-' + s + Math.abs(roundOff).toFixed(2));
+            $('#roundOffRow').toggle(roundOn);
+            $('#totalInWords').text(numberToWords(total) + ' ' + ($('#currency').val() || 'USD'));
+        }
+
+        /* ── Number → words ─────────────────────────────────── */
+        function numberToWords(n) {
+            const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine',
+                          'Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen',
+                          'Seventeen','Eighteen','Nineteen'];
+            const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+            if (n === 0) return 'Zero';
+            n = Math.round(n);
+            function h(n) {
+                if (n < 20) return ones[n];
+                if (n < 100) return tens[Math.floor(n/10)] + (n%10 ? ' ' + ones[n%10] : '');
+                return ones[Math.floor(n/100)] + ' Hundred' + (n%100 ? ' ' + h(n%100) : '');
+            }
+            let result = '';
+            if (n >= 1000000) { result += h(Math.floor(n/1000000)) + ' Million '; n %= 1000000; }
+            if (n >= 1000)    { result += h(Math.floor(n/1000)) + ' Thousand '; n %= 1000; }
+            if (n > 0)        result += h(n);
+            return result.trim();
+        }
+
+        /* ── Save ───────────────────────────────────────────── */
+        function bindSave() {
+            $('#saveBtn').on('click',      () => doSave(false));
+            $('#saveDraftBtn').on('click', () => doSave(true));
+        }
+
+        function doSave(asDraft) {
+            if (!$('#toName').val().trim()) { toastr.warning('Customer name is required.'); return; }
+            if (!items.length)              { toastr.warning('Add at least one line item.'); return; }
+
+            const payload = {
+                id:              parseInt($('#hdnInvoiceId').val()) || 0,
+                invoiceNumber:   $('#invoiceNumber').val(),
+                referenceNumber: $('#referenceNumber').val(),
+                invoiceDate:     $('#invoiceDate').val(),
+                dueDate:         $('#dueDate').val() || null,
+                status:          asDraft ? 'Draft' : ($('#invoiceStatus').val() || 'Unpaid'),
+                currency:        $('#currency').val(),
+                paymentMethod:   $('#paymentMethod').val(),
+                fromCompany:     $('#fromCompany').val(),
+                fromAddress:     $('#fromAddress').val(),
+                fromEmail:       $('#fromEmail').val(),
+                fromPhone:       $('#fromPhone').val(),
+                customerId:      $('#toCustomerId').val(),
+                customerName:    $('#toName').val(),
+                customerEmail:   $('#toEmail').val(),
+                customerPhone:   $('#toPhone').val(),
+                customerAddress: $('#toAddress').val(),
+                notes:           $('#invoiceNotes').val(),
+                terms:           $('#invoiceTerms').val(),
+                extraDiscount:   parseFloat($('#extraDiscount').val()) || 0,
+                enableTax:       $('#enableTax').is(':checked'),
+                items
+            };
+
+            const $btn = asDraft ? $('#saveDraftBtn') : $('#saveBtn');
+            $btn.prop('disabled', true).html('<span class="spinner-border spinner-border-sm me-1"></span>Saving…');
+
+            $.ajax({
+                url: '/Admin/SaveInvoice', type: 'POST', contentType: 'application/json',
+                data: JSON.stringify(payload),
+                headers: { 'RequestVerificationToken': $('input[name="__RequestVerificationToken"]').val() },
+                success: res => {
+                    if (res.success) {
+                        toastr.success(res.message);
+                        setTimeout(() => {
+                            if (!IS_EDIT) {
+                                window.location.href = '/Admin/InvoiceDetails?id=' + res.invoiceId;
+                            } else {
+                                window.location.href = '/Admin/Invoices';
+                            }
+                        }, 900);
+                     } else {
+                        toastr.error(res.message || 'Save failed.');
+                        resetBtn($btn, asDraft);
+                    }
+                },
+                error: () => { toastr.error('Server error. Please try again.'); resetBtn($btn, asDraft); }
+            });
+        }
+
+        function resetBtn($btn, asDraft) {
+            $btn.prop('disabled', false).html(asDraft
+                ? '<i class="isax isax-document me-1"></i>Save as Draft'
+                : `<i class="isax isax-tick-circle me-1"></i>${BTN_ORIG}`);
+        }
+
+        /* ── Util ───────────────────────────────────────────── */
+        function esc(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+
+                // ✅ Auto-fill customer if passed from dashboard
+        $(document).ready(function () {
+            const customerName = '@ViewBag.CustomerName';
+            const customerEmail = '@ViewBag.CustomerEmail';
+
+            if (customerName) {
+                // Set the customer name field — adjust selector to match your actual input IDs
+                $('#customerName').val(customerName);
+            }
+            if (customerEmail) {
+                $('#customerEmail').val(customerEmail);
+            }
+        });
+    </script>
+}

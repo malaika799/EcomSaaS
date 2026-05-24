@@ -1,0 +1,106 @@
+﻿@{
+    ViewData["Title"] = "Payments";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .dataTables_length select {
+        min-width: 70px;
+        padding-right: 1.5rem;
+    }
+
+    div.dataTables_filter {
+        display: none;
+    }
+</style>
+
+<div class="card shadow-sm p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="fw-bold mb-0">Payments</h4>
+    </div>
+
+    <!-- Search -->
+    <div class="d-flex justify-content-end mb-3">
+        <div id="customSearch" class="input-group" style="max-width: 250px;">
+            <input type="text" class="form-control form-control-sm" placeholder="Search Payments..." />
+            <span class="input-group-text">
+                <i class="ti ti-search"></i>
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="paymentsTable" class="table table-striped table-hover align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Order</th>
+                    <th>Transaction ID</th>
+                    <th>Customer</th>
+                    <th>Amount</th>
+                    <th>Method</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            var table = $('#paymentsTable').DataTable({
+                ajax: {
+                    url: '@Url.Action("GetPayments", "Admin")',
+                    dataSrc: ''
+                },
+                columns: [
+                    { data: 'id' },
+                    { data: 'orderId', render: d => `${d}` },
+                    { data: 'transactionId' },
+                    { data: 'customer' },
+                    { data: 'amount', render: d => "$" + d },
+                    { data: 'method' },
+
+
+                    {
+                        data: 'status',
+                        render: function (d) {
+                            let cls = "secondary";
+                            if (d === "Paid") cls = "success";
+                            if (d === "Pending") cls = "warning";
+                            if (d === "Failed") cls = "danger";
+
+                            return `<span class="badge bg-${cls}">${d}</span>`;
+                        }
+                    },
+                    { data: 'date' }
+                ],
+                paging: true,
+                searching: true,
+                ordering: true,
+                lengthMenu: [5, 10, 25, 50],
+                pageLength: 10,
+                dom: '<"top"t><"d-flex justify-content-between align-items-center mt-2 mb-2"l p>',
+                language: {
+                    paginate: {
+                        previous: '<i class="ti ti-chevron-left"></i>',
+                        next: '<i class="ti ti-chevron-right"></i>'
+                    }
+                }
+            });
+
+            // Custom Search
+            $('#customSearch input').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+        });
+    </script>
+}

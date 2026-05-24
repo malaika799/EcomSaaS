@@ -1,0 +1,417 @@
+﻿@{
+    ViewData["Title"] = "Invoices";
+    Layout = "_AdminLayout";
+}
+
+<div class="card shadow-sm p-3">
+    <div class="content content-two">
+
+        <!-- Breadcrumb -->
+        <div class="d-flex align-items-center justify-content-between flex-wrap gap-3 mb-3">
+            <h6>Invoices</h6>
+            <div class="d-flex align-items-center flex-wrap gap-2">
+                <div class="dropdown">
+                    <a href="javascript:void(0);" class="btn btn-outline-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
+                        <i class="isax isax-export-1 me-1"></i>Export
+                    </a>
+                    <ul class="dropdown-menu">
+                        <li>
+                            <a class="dropdown-item" href="/Admin/ExportInvoices?format=pdf" target="_blank">
+                                <i class="isax isax-document-download me-2"></i>Download as PDF
+                            </a>
+                        </li>
+                        <li>
+                            <a class="dropdown-item" href="/Admin/ExportInvoices?format=excel" target="_blank">
+                                <i class="isax isax-document-text me-2"></i>Download as Excel
+                            </a>
+                        </li>
+                    </ul>
+                </div>
+                <a asp-controller="Admin" asp-action="InvoiceForm" class="btn btn-primary d-flex align-items-center">
+                    <i class="isax isax-add-circle5 me-1"></i>New Invoice
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Cards -->
+        <div class="row" id="invoiceStatsRow">
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card position-relative">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                            <div>
+                                <p class="mb-1">Total Invoices</p>
+                                <h6 class="fs-16 fw-semibold" id="cardTotal">—</h6>
+                            </div>
+                            <span class="avatar bg-primary rounded-circle"><i class="isax isax-receipt-item"></i></span>
+                        </div>
+                        <p class="fs-13 mb-0 text-muted">All invoices in system</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card position-relative">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                            <div>
+                                <p class="mb-1">Paid Invoices</p>
+                                <h6 class="fs-16 fw-semibold" id="cardPaid">—</h6>
+                            </div>
+                            <span class="avatar bg-success rounded-circle"><i class="isax isax-tick-circle"></i></span>
+                        </div>
+                        <p class="fs-13 mb-0 text-muted">Fully collected</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card position-relative">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                            <div>
+                                <p class="mb-1">Unpaid Invoices</p>
+                                <h6 class="fs-16 fw-semibold" id="cardUnpaid">—</h6>
+                            </div>
+                            <span class="avatar bg-warning rounded-circle"><i class="isax isax-timer"></i></span>
+                        </div>
+                        <p class="fs-13 mb-0 text-muted">Awaiting payment</p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-xl-3 col-lg-4 col-md-6">
+                <div class="card position-relative">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center justify-content-between mb-2 pb-2 border-bottom">
+                            <div>
+                                <p class="mb-1">Overdue Invoices</p>
+                                <h6 class="fs-16 fw-semibold" id="cardOverdue">—</h6>
+                            </div>
+                            <span class="avatar bg-danger rounded-circle"><i class="isax isax-information"></i></span>
+                        </div>
+                        <p class="fs-13 mb-0 text-muted">Past due date</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Tabs -->
+        <ul class="nav nav-tabs nav-bordered mb-3" id="invoiceTabs">
+            <li class="nav-item"><a class="nav-link active" href="#" data-status="All">All</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-status="Paid">Paid</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-status="Overdue">Overdue</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-status="Partially Paid">Partially Paid</a></li>
+            <li class="nav-item"><a class="nav-link" href="#" data-status="Unpaid">Unpaid</a></li>
+        </ul>
+
+        <!-- Search + Sort -->
+        <div class="mb-3">
+            <div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <div class="input-group" style="width:220px;">
+                        <span class="input-group-text bg-white border-end-0">
+                            <i class="isax isax-search-normal fs-13 text-muted"></i>
+                        </span>
+                        <input type="text" id="invoiceSearch" class="form-control border-start-0 ps-0"
+                               placeholder="Search invoices…">
+                    </div>
+                </div>
+                <div class="d-flex align-items-center flex-wrap gap-2">
+                    <div class="dropdown">
+                        <a href="javascript:void(0);" class="dropdown-toggle btn btn-outline-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
+                            <i class="isax isax-sort me-1"></i>Sort By: <span class="fw-normal ms-1" id="sortLabel">Latest</span>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li><a href="javascript:void(0);" class="dropdown-item sort-option" data-sort="latest">Latest</a></li>
+                            <li><a href="javascript:void(0);" class="dropdown-item sort-option" data-sort="oldest">Oldest</a></li>
+                            <li><a href="javascript:void(0);" class="dropdown-item sort-option" data-sort="amount-high">Amount (High)</a></li>
+                            <li><a href="javascript:void(0);" class="dropdown-item sort-option" data-sort="amount-low">Amount (Low)</a></li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-responsive">
+            <table class="table table-nowrap" id="invoicesTable">
+                <thead class="thead-light">
+                    <tr>
+                        <th><div class="form-check form-check-md"><input class="form-check-input" type="checkbox" id="selectAll"></div></th>
+                        <th>ID</th>
+                        <th>Customer</th>
+                        <th>Created On</th>
+                        <th>Amount</th>
+                        <th>Paid</th>
+                        <th>Status</th>
+                        <th>Payment Mode</th>
+                        <th>Due Date</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody id="invoicesTableBody">
+                    <tr><td colspan="10" class="text-center py-4 text-muted">Loading…</td></tr>
+                </tbody>
+            </table>
+        </div>
+
+        <!-- Pagination -->
+        <div class="d-flex align-items-center justify-content-between mt-3 flex-wrap gap-2">
+            <p class="fs-13 text-muted mb-0" id="paginationInfo"></p>
+            <nav><ul class="pagination pagination-sm mb-0" id="paginationControls"></ul></nav>
+        </div>
+
+    </div>
+</div>
+
+@section Scripts {
+    @Html.AntiForgeryToken()
+    <script>
+       
+
+        // ── state ──────────────────────────────────────────────
+        let allInvoices = [];
+        let currentStatus = 'All';
+        let currentSort   = 'latest';
+        let currentSearch = '';
+        let currentPage   = 1;
+        const pageSize    = 10;
+
+         $.ajaxSetup({
+            beforeSend: function (xhr) {
+                xhr.setRequestHeader(
+                    "RequestVerificationToken",
+                    $('input[name="__RequestVerificationToken"]').val()
+                );
+            }
+        });
+        $(document).ready(function () {
+            fetchInvoices();
+            bindEvents();
+        });
+
+        function fetchInvoices() {
+            $('#invoicesTableBody').html(
+                '<tr><td colspan="10" class="text-center py-4 text-muted"><div class="spinner-border spinner-border-sm me-2"></div>Loading…</td></tr>'
+            );
+            $.get('/Admin/GetAllInvoices', function (data) {
+                allInvoices = data;
+                updateStatCards();
+                renderTable();
+            }).fail(function () {
+                $('#invoicesTableBody').html(
+                    '<tr><td colspan="10" class="text-center py-4 text-danger">Failed to load invoices.</td></tr>'
+                );
+            });
+        }
+
+        function updateStatCards() {
+            $('#cardTotal').text(allInvoices.length);
+            $('#cardPaid').text(allInvoices.filter(i => i.status === 'Paid').length);
+            $('#cardUnpaid').text(allInvoices.filter(i => i.status === 'Unpaid').length);
+            $('#cardOverdue').text(allInvoices.filter(i => i.status === 'Overdue').length);
+        }
+
+        function getFiltered() {
+            let list = [...allInvoices];
+            if (currentStatus !== 'All') list = list.filter(i => i.status === currentStatus);
+            if (currentSearch.trim()) {
+                const q = currentSearch.toLowerCase();
+                list = list.filter(i =>
+                    i.customerName.toLowerCase().includes(q) ||
+                    String(i.orderId).includes(q) ||
+                    i.status.toLowerCase().includes(q)
+                );
+            }
+            if (currentSort === 'latest')      list.sort((a,b) => new Date(b.createdAt) - new Date(a.createdAt));
+            else if (currentSort === 'oldest') list.sort((a,b) => new Date(a.createdAt) - new Date(b.createdAt));
+            else if (currentSort === 'amount-high') list.sort((a,b) => b.totalAmount - a.totalAmount);
+            else if (currentSort === 'amount-low')  list.sort((a,b) => a.totalAmount - b.totalAmount);
+            return list;
+        }
+
+        function renderTable() {
+            const filtered   = getFiltered();
+            const total      = filtered.length;
+            const totalPages = Math.ceil(total / pageSize) || 1;
+            if (currentPage > totalPages) currentPage = 1;
+
+            const start = (currentPage - 1) * pageSize;
+            const page  = filtered.slice(start, start + pageSize);
+
+            if (page.length === 0) {
+                $('#invoicesTableBody').html('<tr><td colspan="10" class="text-center py-4 text-muted">No invoices found.</td></tr>');
+                $('#paginationInfo').text('');
+                $('#paginationControls').html('');
+                return;
+            }
+
+            let rows = '';
+            page.forEach(i => {
+                const avatar = i.customerImage
+                    ? `<img src="${i.customerImage}" class="rounded-circle" style="width:34px;height:34px;object-fit:cover;">`
+                    : `<div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold"
+                            style="width:34px;height:34px;font-size:13px;">${i.customerName.charAt(0).toUpperCase()}</div>`;
+
+                rows += `
+                <tr>
+                    <td><div class="form-check form-check-md"><input class="form-check-input row-check" type="checkbox"></div></td>
+                    <td><span class="link-default fw-medium">#INV${String(i.orderId).padStart(5,'0')}</span></td>
+                    <td>
+                        <div class="d-flex align-items-center gap-2">
+                            ${avatar}
+                            <h6 class="fs-14 fw-medium mb-0">${i.customerName}</h6>
+                        </div>
+                    </td>
+                    <td>${i.createdAt}</td>
+                    <td class="text-dark fw-medium">$${i.totalAmount.toLocaleString()}</td>
+                    <td>$${i.paidAmount.toLocaleString()}</td>
+                    <td>${statusBadge(i.status)}</td>
+                    <td>${i.paymentMode}</td>
+                    <td>${i.dueDate}</td>
+                    <td class="action-item">
+                        <a href="javascript:void(0);" data-bs-toggle="dropdown">
+                            <i class="isax isax-more"></i>
+                        </a>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center"
+                                    href="/Admin/InvoiceForm?id=${i.orderId}&source=${i.invoiceSource}">
+                                    <i class="isax isax-edit me-2"></i>Edit
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center text-danger"
+                                   href="javascript:void(0);" onclick="deleteInvoice(${i.orderId}, '${i.invoiceSource}')">
+                                    <i class="isax isax-trash me-2"></i>Delete
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center"
+                                     href="/Admin/InvoiceDetails?id=${i.orderId}&source=${i.invoiceSource}">
+                                    <i class="isax isax-eye me-2"></i>View Details
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center"
+                                   href="javascript:void(0);" onclick="resendInvoice(${i.orderId})">
+                                    <i class="isax isax-send-2 me-2"></i>Resend
+                                </a>
+                            </li>
+                            <li>
+                                <a class="dropdown-item d-flex align-items-center"
+                                   href="/Admin/DownloadInvoicePdf/${i.orderId}" target="_blank">
+                                    <i class="isax isax-document-download me-2"></i>Download PDF
+                                </a>
+                            </li>
+                        </ul>
+                    </td>
+                </tr>`;
+            });
+
+            $('#invoicesTableBody').html(rows);
+            $('#paginationInfo').text(`Showing ${start+1}–${Math.min(start+pageSize,total)} of ${total} invoices`);
+
+            let pages = '';
+            pages += `<li class="page-item ${currentPage===1?'disabled':''}">
+                        <a class="page-link" href="#" data-page="${currentPage-1}">‹</a></li>`;
+            for (let p = 1; p <= totalPages; p++) {
+                if (totalPages<=7 || Math.abs(p-currentPage)<=2 || p===1 || p===totalPages) {
+                    pages += `<li class="page-item ${p===currentPage?'active':''}">
+                                <a class="page-link" href="#" data-page="${p}">${p}</a></li>`;
+                } else if (Math.abs(p-currentPage)===3) {
+                    pages += `<li class="page-item disabled"><span class="page-link">…</span></li>`;
+                }
+            }
+            pages += `<li class="page-item ${currentPage===totalPages?'disabled':''}">
+                        <a class="page-link" href="#" data-page="${currentPage+1}">›</a></li>`;
+            $('#paginationControls').html(pages);
+        }
+
+        function statusBadge(status) {
+            const map = {
+                'Paid':           ['badge-soft-success', 'isax-tick-circle'],
+                'Overdue':        ['badge-soft-danger',  'isax-danger'],
+                'Partially Paid': ['badge-soft-info',    'isax-timer'],
+                'Unpaid':         ['badge-soft-warning', 'isax-slash'],
+                'Cancelled':      ['badge-soft-danger',  'isax-close-circle'],
+                'Refunded':       ['badge-soft-success', 'isax-money-3'],
+                'Draft':          ['badge-soft-info',    'isax-note'],
+            };
+            const [cls, icon] = map[status] || ['badge-soft-secondary', 'isax-info-circle'];
+            return `<span class="badge ${cls} d-inline-flex align-items-center">${status} <i class="isax ${icon} ms-1"></i></span>`;
+        }
+
+        function bindEvents() {
+            $('#invoiceTabs .nav-link').on('click', function (e) {
+                e.preventDefault();
+                $('#invoiceTabs .nav-link').removeClass('active');
+                $(this).addClass('active');
+                currentStatus = $(this).data('status');
+                currentPage = 1;
+                renderTable();
+            });
+
+            let searchTimer;
+            $('#invoiceSearch').on('input', function () {
+                clearTimeout(searchTimer);
+                searchTimer = setTimeout(() => {
+                    currentSearch = $(this).val();
+                    currentPage = 1;
+                    renderTable();
+                }, 300);
+            });
+
+            $(document).on('click', '.sort-option', function () {
+                currentSort = $(this).data('sort');
+                $('#sortLabel').text($(this).text());
+                currentPage = 1;
+                renderTable();
+            });
+
+            $(document).on('click', '#paginationControls .page-link', function (e) {
+                e.preventDefault();
+                const p = parseInt($(this).data('page'));
+                if (!isNaN(p) && p !== currentPage) {
+                    currentPage = p;
+                    renderTable();
+                    $('html, body').animate({ scrollTop: $('#invoicesTable').offset().top - 80 }, 200);
+                }
+            });
+
+            $(document).on('change', '#selectAll', function () {
+                $('.row-check').prop('checked', this.checked);
+            });
+        }
+
+        // ── DELETE ──────────────────────────────────────────────
+                // REPLACE deleteInvoice function with this:
+        function deleteInvoice(orderId, source) {
+            if (!confirm('Delete this invoice? This cannot be undone.')) return;
+
+            const token = $('input[name="__RequestVerificationToken"]').val();
+
+            $.ajax({
+                url: '/Admin/DeleteInvoice',
+                type: 'POST',
+                data: { id: orderId, source: source },
+                headers: { 'RequestVerificationToken': token },  // explicit header
+                success: res => {
+                    if (res.success) {
+                        toastr.success('Invoice deleted.');
+                        fetchInvoices();
+                    } else {
+                        toastr.error(res.message || 'Delete failed.');
+                    }
+                },
+                error: (xhr) => {
+                    if (xhr.status === 400) {
+                        toastr.error('Antiforgery token invalid. Please refresh the page.');
+                    } else {
+                        toastr.error('Server error: ' + xhr.status);
+                    }
+                }
+            });
+        }
+
+        
+    </script>
+}

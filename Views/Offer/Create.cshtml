@@ -1,0 +1,205 @@
+﻿@model EcomSaaS.Models.Offer
+
+@{
+    ViewData["Title"] = "Create Offer";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+    .form-control {
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+    }
+
+    /* Capsule Toggle */
+    .toggle-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 5px;
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 46px;
+        height: 24px;
+    }
+
+        .toggle-switch input {
+            display: none;
+        }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 999px;
+    }
+
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: 0.4s;
+        }
+
+    .toggle-switch input:checked + .toggle-slider {
+        background-color: #7c3aed;
+    }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+
+    .toggle-label {
+        font-weight: 600;
+        color: #374151;
+    }
+
+    /* Buttons */
+    .form-actions {
+        margin-top: 20px;
+    }
+
+    .btn {
+        padding: 8px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .btn-save {
+        background: #7c3aed;
+        color: #fff;
+        border: none;
+    }
+
+    .btn-cancel {
+        background: #374151;
+        color: #fff;
+        margin-left: 10px;
+        border: none;
+    }
+</style>
+
+<div class="card">
+    <h2>Create Offer</h2>
+
+    <form asp-action="Create" method="post">
+        <!-- Row 1: Offer Title + Active Toggle -->
+        <div class="form-grid mb-3">
+            <div class="form-group">
+                <label asp-for="Title">Offer Title *</label>
+                <input asp-for="Title" class="form-control" placeholder="e.g. Winter Sale - Up to 50% Off" />
+                <span asp-validation-for="Title" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label>Active</label>
+                <div class="toggle-container">
+                    <label class="toggle-switch">
+                        <input asp-for="IsActive" type="checkbox" id="IsActive" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span id="toggleStatus" class="toggle-label">
+                        @(Model != null && Model.IsActive ? "Enabled" : "Disabled")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 2: Description -->
+        <div class="form-group mb-3">
+            <label asp-for="Description">Offer Description</label>
+            <textarea asp-for="Description" class="form-control" placeholder="Enter offer details (e.g. discount, conditions, etc.)"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <!-- Row 3: Dates -->
+        <div class="form-grid mb-3">
+            <div class="form-group">
+                <label asp-for="StartDate">Start Date</label>
+                <input asp-for="StartDate" type="date" class="form-control" />
+                <span asp-validation-for="StartDate" class="text-danger"></span>
+            </div>
+
+            <div class="form-group">
+                <label asp-for="EndDate">End Date</label>
+                <input asp-for="EndDate" type="date" class="form-control" />
+                <span asp-validation-for="EndDate" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Buttons -->
+        <div class="form-actions mb-3">
+            <button type="submit" class="btn btn-save">💾 Save</button>
+            <a asp-action="Index" class="btn btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+    $(function () {
+        $('#IsActive').on('change', function () {
+            if ($(this).is(':checked')) {
+                $('#toggleStatus').text('Enabled');
+            } else {
+                $('#toggleStatus').text('Disabled');
+            }
+        });
+    });
+</script>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

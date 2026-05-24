@@ -1,0 +1,220 @@
+﻿@{
+    ViewData["Title"] = "Orders";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .dataTables_length select {
+        min-width: 70px;
+        padding-right: 1.5rem;
+    }
+
+    div.dataTables_filter {
+        display: none;
+    }
+</style>
+
+<div class="card shadow-sm p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="fw-bold mb-0">Orders</h4>
+    </div>
+
+    <!-- Custom Search -->
+    <div class="d-flex justify-content-end mb-3">
+        <div id="customSearch" class="input-group" style="max-width: 250px;">
+            <input type="text" class="form-control form-control-sm" placeholder="Search Orders..." />
+            <span class="input-group-text">
+                <i class="ti ti-search"></i>
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="ordersTable" class="table table-striped table-hover align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Date</th>
+                    <th style="width:150px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- ⭐ STATUS UPDATE MODAL -->
+<div class="modal fade" id="statusModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Update Order Status</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+
+            <div class="modal-body">
+                <input type="hidden" id="updateOrderId" />
+
+                <label class="mb-1">Select Status:</label>
+                <select id="updateStatus" class="form-select">
+                    <option value="Pending">Pending</option>
+                    <option value="Processing">Processing</option>
+                    <option value="Shipped">Shipped</option>
+                    <option value="Delivered">Delivered</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button class="btn btn-primary" onclick="updateOrderStatus()">Update</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script>
+                $(document).ready(function () {
+            var table = $('#ordersTable').DataTable({
+                ajax: {
+                    url: '@Url.Action("GetOrders", "Orders")',
+                    dataSrc: ''
+                },
+                columns: [
+                    { data: 'orderId' },
+                    { data: 'customer' },
+                    { data: 'email' },
+                    { data: 'phone' },
+                    { data: 'items' },
+                    { data: 'total', render: d => "$" + d },
+                    { data: 'paymentMethod' },
+                    {
+                        data: 'orderStatus',
+                        render: function (d) {
+                            let cls = "secondary";
+                            if (d === "Pending") cls = "warning";
+                            if (d === "Processing") cls = "info";
+                            if (d === "Shipped") cls = "primary";
+                            if (d === "Delivered") cls = "success";
+                            if (d === "Completed") cls = "dark";
+                            return `<span class="badge bg-${cls}">${d}</span>`;
+                        }
+                    },
+                    { data: 'date' },
+                    {
+                        data: 'orderId',
+                        render: function (id) {
+                            return `
+                                <div class="btn-group btn-group-sm">
+                                    <button class="btn btn-outline-success" onclick="openStatusModal(${id})">
+                                        <i class="ti ti-refresh"></i>
+                                    </button>
+                                    <a href="/Orders/Details/${id}" class="btn btn-outline-info">
+                                        <i class="ti ti-eye"></i>
+                                    </a>
+                                    <a href="/Orders/Edit/${id}" class="btn btn-outline-primary">
+                                        <i class="ti ti-edit"></i>
+                                    </a>
+
+                                    <a href="/Orders/Delete/${id}" class="btn btn-outline-danger">
+                                        <i class="ti ti-trash"></i>
+                                    </a>
+                                </div>
+                            `;
+                        }
+                    }
+                ],
+                paging: true,
+                searching: true,
+                ordering: true,
+                lengthMenu: [5, 10, 25, 50],
+                pageLength: 10,
+                dom: '<"top"t><"d-flex justify-content-between align-items-center mt-2 mb-2"l p>', // Keep bottom-right pagination
+                language: {
+                    paginate: {
+                        previous: '<i class="ti ti-chevron-left"></i>',
+                        next: '<i class="ti ti-chevron-right"></i>'
+                    }
+                }
+            });
+
+            // Custom Search
+            $('#customSearch input').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+        });
+
+
+        // ⭐ OPEN MODAL
+        function openStatusModal(id) {
+            $("#updateOrderId").val(id);
+            $("#statusModal").modal("show");
+        }
+
+        // ⭐ SEND AJAX UPDATE REQUEST
+        function updateOrderStatus() {
+            let id = $("#updateOrderId").val();
+            let status = $("#updateStatus").val();
+
+            $.post('/Orders/UpdateStatus', { id: id, status: status }, function (res) {
+                if (res.success) {
+                    $("#statusModal").modal("hide");
+                    $('#ordersTable').DataTable().ajax.reload();
+                }
+            });
+        }
+
+                function openStatusModal(id) {
+            $("#updateOrderId").val(id);
+            $("#statusModal").modal("show");
+        }
+
+        function updateOrderStatus() {
+            let id = $("#updateOrderId").val();
+            let status = $("#updateStatus").val();
+
+            Swal.fire({
+                title: "Are you sure?",
+                text: "You are updating the order status!",
+                icon: "warning",
+                showCancelButton: true,
+                confirmButtonColor: "#3085d6",
+                cancelButtonColor: "#d33",
+                confirmButtonText: "Yes, update it!"
+            }).then((result) => {
+                if (result.isConfirmed) {
+
+                    $.post('/Orders/UpdateStatus', { id: id, status: status }, function (res) {
+
+                        if (res.success) {
+                            $("#statusModal").modal("hide");
+
+                            Swal.fire(
+                                "Updated!",
+                                "Order status has been updated.",
+                                "success"
+                            );
+
+                            $('#ordersTable').DataTable().ajax.reload();
+                        }
+                    });
+
+                }
+            });
+        }
+
+    </script>
+}

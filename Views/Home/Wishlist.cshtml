@@ -1,0 +1,78 @@
+﻿@model IEnumerable<EcomSaaS.Models.Product>
+@{
+    ViewData["Title"] = "My Wishlist";
+    // Layout = "_Layout";
+}
+
+<div class="tf-page-title" style="margin-top: 94px;">
+    <div class="container-full text-center">
+        <div class="heading">My Wishlist</div>
+        <p class="text-center text-2 text_black-2 mt_5">Your saved products</p>
+    </div>
+</div>
+
+<section class="flat-spacing-2">
+    <div class="container">
+        <div class="grid-layout mt-4" data-grid="grid-4">
+            @if (!Model.Any())
+            {
+                <p class="text-center mt-4">Your wishlist is empty.</p>
+            }
+            else
+            {
+                foreach (var product in Model)
+                {
+                    <div class="card-product fl-item">
+                        <div class="card-product-wrapper">
+                            <a href="@Url.Action("ProductDetail", "Home", new { id = product.Id })" class="product-img">
+                                <img class="lazyload img-product" src="@product.ImageUrl" alt="@product.Name" />
+                            </a>
+                            <div class="list-product-btn">
+                                <a href="#" class="box-icon bg_white remove-wishlist" data-product-id="@product.Id">
+                                    <span class="icon icon-delete"></span>
+                                    <span class="tooltip">Remove</span>
+                                </a>
+                                <a href="@Url.Action("ProductDetail", "Home", new { id = product.Id })" class="box-icon bg_white">
+                                    <span class="icon icon-view"></span>
+                                    <span class="tooltip">Quick View</span>
+                                </a>
+                            </div>
+                        </div>
+
+                        <div class="card-product-info text-center">
+                            <a href="@Url.Action("ProductDetail", "Home", new { id = product.Id })" class="title link fw-bold fs-4">@product.Name</a>
+                            <p class="text-muted mt-2">$@product.Price</p>
+                        </div>
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+<script>
+    // 🗑️ Remove from Wishlist
+    document.querySelectorAll('.remove-wishlist').forEach(btn => {
+        btn.addEventListener('click', e => {
+            e.preventDefault();
+            const id = btn.dataset.productId;
+            fetch('@Url.Action("RemoveFromWishlist", "Home")', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: `productId=${id}`
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    btn.closest('.card-product').remove();
+                    document.querySelector('.count-box').textContent = data.count;
+                }
+            });
+        });
+    });
+</script>
+}

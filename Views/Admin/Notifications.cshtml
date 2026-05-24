@@ -1,0 +1,172 @@
+﻿@model List<EcomSaaS.Models.AdminNotification>
+
+@{
+    ViewData["Title"] = "Notifications";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .notification-item {
+        border-radius: 12px;
+        transition: all 0.25s ease;
+    }
+
+        .notification-item:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 14px 30px rgba(0, 0, 0, 0.12);
+        }
+
+        .notification-item.unread {
+            background: #eef6ff;
+        }
+
+    .avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: #fff;
+        font-size: 18px;
+        font-weight: 600;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .btn-icon {
+        width: 38px;
+        height: 38px;
+        border-radius: 10px;
+        border: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+    }
+
+    .btn-read {
+        background: linear-gradient(135deg, #5b7cff, #7c8cff);
+        color: #fff;
+    }
+
+    .btn-delete {
+        background: linear-gradient(135deg, #ff4d4d, #ff7b7b);
+        color: #fff;
+    }
+</style>
+
+<div class="container-fluid">
+    <div class="card shadow-sm border-0">
+
+        <!-- HEADER -->
+        <div class="card-header bg-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0 fw-semibold">All Notifications</h5>
+
+            <div class="d-flex gap-2">
+                <button class="btn btn-outline-primary" onclick="markAllRead()">
+                    <i class="isax isax-eye me-1"></i> Mark all as read
+                </button>
+
+                <button class="btn btn-outline-danger" onclick="deleteAllNotifications()">
+                    <i class="isax isax-trash me-1"></i> Delete all
+                </button>
+            </div>
+        </div>
+
+        <!-- BODY -->
+        <div class="card-body bg-light">
+
+            @if (!Model.Any())
+            {
+                <div class="text-center text-muted py-5">
+                    No notifications found
+                </div>
+            }
+            else
+            {
+                @foreach (var n in Model)
+                {
+                    var customerName = "Customer";
+                    var cleanMessage = n.Message;
+
+                    if (!string.IsNullOrEmpty(n.Message) && n.Message.Contains("by"))
+                    {
+                        customerName = n.Message.Split("by").Last().Trim();
+                        cleanMessage = n.Message.Replace("by " + customerName, "").Trim();
+                    }
+
+                    <div class="notification-item card mb-3 border-0 shadow-sm @(n.IsRead ? "" : "unread")"
+                         id="notification-@n.Id">
+
+                        <div class="card-body d-flex align-items-center gap-3">
+
+                            <!-- Avatar -->
+                            <div class="avatar">
+                                @customerName.Substring(0, 1).ToUpper()
+                            </div>
+
+                            <!-- Content -->
+                            <div class="flex-grow-1">
+                                <p class="mb-1 fw-semibold">@customerName</p>
+                                <p class="mb-1 text-muted">@cleanMessage</p>
+                                <small class="text-muted">
+                                    <i class="isax isax-clock"></i>
+                                    @n.CreatedAt.ToString("dd MMM yyyy, hh:mm tt")
+                                </small>
+                            </div>
+
+                            <!-- ACTIONS -->
+                            <div class="d-flex gap-2">
+                                <button class="btn btn-icon btn-read"
+                                        onclick="openOrder(@n.Id, @n.OrderId)">
+                                    <i class="isax isax-eye"></i>
+                                </button>
+
+                                <button class="btn btn-icon btn-delete"
+                                        onclick="deleteNotification(@n.Id)">
+                                    <i class="isax isax-trash"></i>
+                                </button>
+                            </div>
+
+                        </div>
+                    </div>
+                }
+            }
+
+        </div>
+    </div>
+</div>
+
+<script>
+    function openOrder(notificationId, orderId) {
+        fetch('/Admin/MarkNotificationRead?id=' + notificationId, {
+            method: 'POST'
+        }).then(() => {
+            window.location.href = '/Orders/Details/' + orderId;
+        });
+    }
+
+    function deleteNotification(id) {
+        if (!confirm('Delete this notification?')) return;
+
+        fetch('/Admin/DeleteNotification?id=' + id, {
+            method: 'POST'
+        }).then(res => {
+            if (res.ok) {
+                document.getElementById('notification-' + id)?.remove();
+            }
+        });
+    }
+
+    function markAllRead() {
+        fetch('/Admin/MarkAllNotificationsRead', { method: 'POST' })
+            .then(() => location.reload());
+    }
+
+    function deleteAllNotifications() {
+        if (!confirm('Delete all notifications?')) return;
+
+        fetch('/Admin/DeleteAllNotifications', { method: 'POST' })
+            .then(() => location.reload());
+    }
+</script>

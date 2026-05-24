@@ -1,0 +1,118 @@
+﻿@model EcomSaaS.Models.Lookbook
+@{
+    Layout = "_AdminLayout";
+    ViewData["Title"] = "Edit Lookbook";
+}
+
+<div class="container-fluid py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0">✏️ Edit Lookbook</h4>
+        <a asp-action="Index" class="btn btn-outline-secondary">
+            <i class="bi bi-arrow-left me-1"></i> Back to List
+        </a>
+    </div>
+
+    <div class="card shadow-sm" style="max-width:750px;">
+        <div class="card-body">
+            <form asp-action="Edit" asp-route-id="@Model.Id"
+                  method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
+
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">Current Image</label><br>
+                    <img src="@Model.ImageUrl" alt="Current Lookbook"
+                         class="rounded mb-2"
+                         style="width:100%;max-height:250px;object-fit:cover;">
+                    <label class="form-label fw-semibold">
+                        Replace Image
+                        <small class="text-muted fw-normal">(optional)</small>
+                    </label>
+                    <input type="file" name="ImageFile" class="form-control"
+                           accept="image/*" onchange="previewImage(this)">
+                    <img id="imagePreview" src="#" alt="New Preview"
+                         class="mt-2 d-none rounded"
+                         style="width:100%;max-height:250px;object-fit:cover;">
+                </div>
+
+                
+                <div class="mb-3">
+                    <label class="form-label fw-semibold">
+                        CSS Class
+                        <small class="text-muted fw-normal">
+                            (e.g. lookbook-1, lookbook-2)
+                        </small>
+                    </label>
+                    <input asp-for="CssClass" class="form-control">
+                </div>
+
+                <hr class="my-3">
+                <h6 class="fw-bold mb-3">📌 Pin 1 (First Product)</h6>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Select Product</label>
+                        <select asp-for="PinnedProductId1"
+                                asp-items="ViewBag.Products"
+                                class="form-select">
+                            <option value="">-- None --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Pin Position Class</label>
+                        <input asp-for="PinPosition1" class="form-control">
+                    </div>
+                </div>
+
+                <hr class="my-3">
+                <h6 class="fw-bold mb-3">📌 Pin 2 (Second Product)</h6>
+
+                <div class="row">
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Select Product</label>
+                        <select asp-for="PinnedProductId2"
+                                asp-items="ViewBag.Products"
+                                class="form-select">
+                            <option value="">-- None --</option>
+                        </select>
+                    </div>
+                    <div class="col-md-6 mb-3">
+                        <label class="form-label fw-semibold">Pin Position Class</label>
+                        <input asp-for="PinPosition2" class="form-control">
+                    </div>
+                </div>
+
+                <hr class="my-3">
+
+                <div class="form-check form-switch mb-4">
+                    <input asp-for="IsActive" class="form-check-input" type="checkbox">
+                    <label class="form-check-label fw-semibold">Active</label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-success px-4">
+                        <i class="bi bi-save me-1"></i> Update Lookbook
+                    </button>
+                    <a asp-action="Index"
+                       class="btn btn-outline-secondary px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        function previewImage(input) {
+            const preview = document.getElementById('imagePreview');
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = e => {
+                    preview.src = e.target.result;
+                    preview.classList.remove('d-none');
+                };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+    </script>
+}

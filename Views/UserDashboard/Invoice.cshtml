@@ -1,0 +1,275 @@
+﻿@model EcomSaaS.Models.Order
+@{
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <title>Invoice #@Model.OrderId</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: "Segoe UI", Arial, sans-serif;
+            font-size: 18px; /* increased from 16px */
+            color: #222;
+            margin: 0;
+            background: #f7f7f7;
+        }
+
+        .invoice-box {
+            max-width: 1000px; /* increased from 900px */
+            margin: 50px auto; /* increased spacing */
+            padding: 50px; /* increased padding */
+            background: #fff;
+            border-radius: 10px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+
+        h1 {
+            font-size: 48px; /* increased from 40px */
+            margin-bottom: 15px;
+        }
+
+        p {
+            margin: 6px 0;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        /* HEADER */
+        .header-table td {
+            vertical-align: top;
+        }
+
+        .invoice-meta-header {
+            font-size: 20px; /* increased from 18px */
+            line-height: 1.6;
+        }
+
+        .company-details {
+            text-align: right;
+            font-size: 20px; /* increased from 18px */
+        }
+
+        /* BILLING */
+        .billed-to {
+            font-size: 18px; /* increased from 16px */
+            line-height: 1.8;
+            padding-top: 35px;
+        }
+
+        /* ITEMS */
+        .items th {
+            background: #f2f2f2;
+            padding: 16px; /* increased from 12px */
+            font-size: 18px; /* increased from 16px */
+            border-bottom: 2px solid #ddd;
+        }
+
+        .items td {
+            padding: 16px; /* increased from 12px */
+            font-size: 18px; /* increased from 16px */
+            border-bottom: 1px solid #e5e5e5;
+        }
+
+            .items th:nth-child(1),
+            .items td:nth-child(1),
+            .items th:nth-child(2),
+            .items td:nth-child(2) {
+                text-align: left;
+            }
+
+            .items th:nth-child(3),
+            .items td:nth-child(3),
+            .items th:nth-child(4),
+            .items td:nth-child(4),
+            .items th:nth-child(5),
+            .items td:nth-child(5) {
+                text-align: right;
+            }
+
+        /* TOTALS + NOTES */
+        .totals-wrapper {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-top: 40px; /* increased spacing */
+            width: 100%;
+        }
+
+        .totals-left {
+            width: 40%;
+        }
+
+        .totals-right {
+            width: 50%;
+            margin-left: auto;
+        }
+
+        .totals td {
+            padding: 12px 0; /* increased from 10px */
+        }
+
+        .totals .label {
+            text-align: left;
+            font-weight: 600;
+            color: #555;
+            font-size: 18px; /* increased */
+        }
+
+        .totals .value {
+            text-align: right;
+            font-weight: 700;
+            font-size: 20px; /* increased */
+        }
+
+        .grand-total-row td {
+            font-size: 26px; /* increased from 22px */
+            font-weight: bold;
+            border-top: 2px solid #333;
+            padding-top: 20px; /* increased */
+            color: #000;
+        }
+
+        /* FOOTER */
+        .footer {
+            margin-top: 60px; /* increased */
+            padding-top: 25px; /* increased */
+            border-top: 1px solid #eee;
+            text-align: center;
+            font-size: 16px; /* increased from 14px */
+            color: #777;
+        }
+    </style>
+
+</head>
+
+<body>
+    <div class="invoice-box">
+
+        <!-- HEADER -->
+        <table class="header-table">
+            <tr>
+                <td>
+                    <h1>INVOICE</h1>
+                    <div class="invoice-meta-header">
+                        <strong>Invoice #:</strong> @Model.OrderId <br />
+                        <strong>Date:</strong> @Model.OrderDate.ToString("dd MMM yyyy")
+                    </div>
+                </td>
+                <td class="company-details">
+                    <strong>EcomSaaS</strong><br />
+                    Your Company Address<br />
+                    support@ecomsaas.com<br />
+                    +92 300 0000000
+                </td>
+            </tr>
+
+            <!-- BILLING + PAYMENT -->
+            <tr>
+                <td class="billed-to">
+                    <strong>Billed To:</strong><br />
+                    @Model.FirstName @Model.LastName <br />
+                    @Model.Email <br />
+                    @Model.Phone <br /><br />
+
+                    <strong>Payment Method:</strong> @Model.PaymentMethod <br />
+                    <strong>Order Status:</strong> @Model.OrderStatus
+                </td>
+
+                <td class="billed-to" >
+                    @if (!string.IsNullOrEmpty(Model.PaymentMethod) && Model.PaymentMethod.ToLower() == "bank")
+                    {
+                        <div style="display:inline-block; text-align:left;">
+                            <strong>Payment Details:</strong><br />
+                            <strong>Bank:</strong> ABC Bank <br />
+                            <strong>Account No:</strong> 123456789 <br />
+                            <strong>Account Name:</strong> EcomSaaS <br />
+                            <strong>Reference:</strong> #@Model.OrderId
+                        </div>
+                    }
+                </td>
+            </tr>
+        </table>
+
+        <!-- ITEMS -->
+        <table class="items" style="margin-top:30px;">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Qty</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                @{
+                    int i = 1;
+                }
+                @foreach (var item in Model.OrderItems)
+                {
+                    <tr>
+                        <td>@i</td>
+                        <td>@item.Product?.Name</td>
+                        <td>$@item.Price</td>
+                        <td>@item.Quantity</td>
+                        <td>$@(item.Price* item.Quantity)</td>
+                    </tr>
+                    i++;
+                }
+            </tbody>
+        </table>
+
+        <!-- TOTALS -->
+        <div class="totals-wrapper">
+            <div class="totals-left">
+                <div style="background:#f9f9f9; padding:15px; border-radius:5px;">
+                    <strong>Notes:</strong><br />
+                    <span style="font-size:14px; color:#666;">
+                        Thank you for shopping with us! <br />
+                        We hope to see you again soon.
+                    </span>
+                </div>
+            </div>
+
+            <div class="totals-right">
+                @if (!string.IsNullOrEmpty(Model.PaymentMethod) && Model.PaymentMethod.ToLower() == "bank")
+                {
+                    <table class="totals">
+                        <tr>
+                            <td class="label">Subtotal</td>
+                            <td class="value">$@Model.TotalAmount</td>
+                        </tr>
+                        <tr>
+                            <td class="label">Discount</td>
+                            <td class="value">-$@Model.DiscountAmount</td>
+                        </tr>
+                        <tr class="grand-total-row">
+                            <td class="label">Grand Total</td>
+                            <td class="value">
+                                $@(Model.TotalAmount - (Model.DiscountAmount > 0 ? Model.DiscountAmount : 0))
+                            </td>
+                        </tr>
+                    </table>
+                }
+            </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="footer">
+            This is a computer-generated invoice and does not require a physical signature.
+        </div>
+
+    </div>
+</body>
+</html>

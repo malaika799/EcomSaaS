@@ -1,0 +1,163 @@
+﻿@model List<EcomSaaS.Models.Order>
+@inject EcomSaaS.Data.AppDbContext _context
+
+@{
+    ViewData["Title"] = "My Orders";
+    Layout = "~/Views/Shared/_UserDashboardLayout.cshtml";
+}
+
+
+<style>
+    .dataTables_length select {
+        min-width: 70px;
+        padding-right: 1.5rem;
+    }
+
+    div.dataTables_filter {
+        display: none; /* hide default search */
+    }
+</style>
+
+<div class="card shadow-sm p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="fw-bold mb-0">Orders</h4>
+    </div>
+
+    <!-- ⭐ Custom Search -->
+    <div class="d-flex justify-content-end mb-3">
+        <div id="customSearch" class="input-group" style="max-width: 250px;">
+            <input type="text" class="form-control form-control-sm" placeholder="Search Orders..." />
+            <span class="input-group-text">
+                <i class="ti ti-search"></i>
+            </span>
+        </div>
+    </div>
+
+    <div class="table-responsive">
+        <table id="ordersTable"
+               class="table table-striped table-hover align-middle text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>ID</th>
+                    <th>Customer</th>
+                    <th>Email</th>
+                    <th>Phone</th>
+                    <th>Items</th>
+                    <th>Total</th>
+                    <th>Payment</th>
+                    <th>Order Status</th>
+                    <th>Payment Status</th>
+                    <th>Date</th>
+                    <th style="width:120px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var o in Model)
+                {
+                    <tr>
+                        <td>@o.OrderId</td>
+                        <td>@o.FirstName @o.LastName</td>
+                        <td>@o.Email</td>
+                        <td>@o.Phone</td>
+                        <td>@o.OrderItems.Count</td>
+                        <td>$@o.TotalAmount</td>
+                        <td>@o.PaymentMethod</td>
+                        <td>
+                            @{
+                                var cls = "secondary";
+                                if (o.OrderStatus == "Pending") cls = "warning";
+                                else if (o.OrderStatus == "Processing") cls = "info";
+                                else if (o.OrderStatus == "Shipped") cls = "primary";
+                                else if (o.OrderStatus == "Delivered") cls = "success";
+                                else if (o.OrderStatus == "Completed") cls = "dark";
+                            }
+                            <span class="badge bg-@cls">@o.OrderStatus</span>
+                        </td>
+
+                        <!-- ✅ NEW: Payment Status Column -->
+                        <td>
+                            @{
+                                var payment = _context.Payments
+                                .Where(p => p.OrderId == o.OrderId)
+                                .OrderByDescending(p => p.PaymentDate)
+                                .FirstOrDefault();
+
+                                var paymentStatus = payment != null ? payment.PaymentStatus : "Pending";
+
+                                var payCls = "secondary";
+                                if (paymentStatus == "Pending") payCls = "warning";
+                                else if (paymentStatus == "Paid" || paymentStatus == "Completed") payCls = "success";
+                                else if (paymentStatus == "Failed") payCls = "danger";
+                            }
+
+                            <span class="badge bg-@payCls">
+                                @paymentStatus
+                            </span>
+                        </td>
+                        <td>@o.OrderDate.ToString("yyyy-MM-dd")</td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a asp-action="OrderDetails"
+                                   asp-route-id="@o.OrderId"
+                                   class="btn btn-outline-info">
+                                    <i class="ti ti-eye"></i>
+                                </a>
+
+                                <!-- 🚚 Track Order (NEW) -->
+                                <a asp-action="TrackOrder"
+                                   asp-route-id="@o.OrderId"
+                                   class="btn btn-outline-primary">
+                                    <i class="ti ti-truck"></i>
+                                </a>
+
+                                <a asp-action="Invoice"
+                                   asp-route-id="@o.OrderId"
+                                   class="btn btn-outline-danger">
+                                    <i class="ti ti-file-invoice"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+
+    <!-- DataTables -->
+    <link rel="stylesheet"
+          href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+
+            var table = $('#ordersTable').DataTable({
+                paging: true,
+                searching: true,
+                ordering: true,
+                lengthMenu: [5, 10, 25, 50],
+                pageLength: 10,
+
+                dom: '<"top"t><"d-flex justify-content-between align-items-center mt-2 mb-2"l p>',
+
+                language: {
+                    paginate: {
+                        previous: '<i class="ti ti-chevron-left"></i>',
+                        next: '<i class="ti ti-chevron-right"></i>'
+                    }
+                }
+            });
+
+            // ⭐ Custom Search
+            $('#customSearch input').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+
+        });
+    </script>
+}

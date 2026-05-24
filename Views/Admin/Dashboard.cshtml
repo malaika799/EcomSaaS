@@ -1,0 +1,1197 @@
+﻿@{
+    ViewData["Title"] = "Admin Dashboard";
+    Layout = "_AdminLayout";
+}
+
+
+<!-- ========================
+			Start Page Content
+		========================= -->
+
+
+		<!-- Start Breadcrumb -->
+		<div class="d-flex d-block align-items-center justify-content-between flex-wrap gap-3 mb-3">
+			<div>
+				<h6>Dashboard</h6>
+			</div>
+			<div class="d-flex my-xl-auto right-content align-items-center flex-wrap gap-2">
+				<div id="reportrange" class="reportrange-picker d-flex align-items-center" style="cursor:pointer;">
+					<i class="isax isax-calendar text-gray-5 fs-14 me-1"></i>
+					<span class="reportrange-picker-field">All Time</span>
+				</div>
+				<div class="dropdown">
+					<a class="btn btn-primary d-flex align-items-center justify-content-center dropdown-toggle" data-bs-toggle="dropdown" href="javascript:void(0);" role="button">
+						Create New
+					</a>
+					
+					<ul class="dropdown-menu dropdown-menu-start">
+						<li>
+							<a asp-controller="Admin" asp-action="InvoiceForm" class="dropdown-item d-flex align-items-center">
+								<i class="isax isax-document-text-1 me-2"></i>Invoice
+							</a>
+						</li>
+
+						<li>
+							<a asp-controller="Product" asp-action="Create" class="dropdown-item d-flex align-items-center">
+								<i class="isax isax-box me-2"></i>Product
+							</a>
+						</li>
+
+						<li>
+							<a asp-controller="Customer" asp-action="Create" class="dropdown-item d-flex align-items-center">
+								<i class="isax isax-profile-2user me-2"></i>Customer
+							</a>
+						</li>
+
+						<li>
+							<a asp-controller="Category" asp-action="Create" class="dropdown-item d-flex align-items-center">
+								<i class="isax isax-category me-2"></i>Category
+							</a>
+						</li>
+
+						<li>
+							<a asp-controller="Brand" asp-action="Create" class="dropdown-item d-flex align-items-center">
+								<i class="isax isax-tag me-2"></i>Brand
+							</a>
+						</li>
+
+						<li>
+							<a asp-controller="Offer" asp-action="Create" class="dropdown-item d-flex align-items-center">
+								<i class="isax isax-discount-shape me-2"></i>Offer
+							</a>
+						</li>
+					</ul>
+				</div>
+				<div class="dropdown">
+					<a href="javascript:void(0);" class="btn btn-outline-white d-inline-flex align-items-center" data-bs-toggle="dropdown">
+						<i class="isax isax-export-1 me-1"></i>Export
+					</a>
+					<ul class="dropdown-menu">
+						<li>
+							<a class="dropdown-item" href="#" id="exportPdf">
+								<i class="isax isax-document-download me-2"></i>Download as PDF
+							</a>
+						</li>
+						<li>
+							<a class="dropdown-item" href="#" id="exportExcel">
+								<i class="isax isax-document-download me-2"></i>Download as Excel
+							</a>
+						</li>
+					</ul>
+				</div>
+			</div>
+		</div>
+		<!-- End Breadcrumb -->
+
+		<div class="bg-primary rounded welcome-wrap position-relative mb-3">
+
+			<!-- start row -->
+			<div class="row">
+				<div class="col-lg-8 col-md-9 col-sm-7">
+					<div class="d-flex align-items-start gap-3">
+
+						<div>
+							<h5 class="text-white mb-1">
+								<span id="greetingText">Good Morning</span>,
+								<span id="adminName">Admin</span>
+							</h5>
+
+							<p class="text-white mb-3">
+								You have <strong id="draftInvoiceCount">0</strong> invoices saved as draft
+							</p>
+
+							<div class="d-flex align-items-center flex-wrap gap-3">
+								<p class="d-flex align-items-center fs-13 text-white mb-0">
+									<i class="isax isax-calendar5 me-1"></i>
+									<span id="currentDate"></span>
+								</p>
+								<p class="d-flex align-items-center fs-13 text-white mb-0">
+									<i class="isax isax-clock5 me-1"></i>
+									<span id="currentTime"></span>
+								</p>
+							</div>
+						</div>
+					</div>
+				</div>
+
+			</div>
+			<!-- end row -->
+
+			<div class="position-absolute end-0 top-50 translate-middle-y p-2 d-none d-sm-block">
+				<!-- Admin Profile Image -->
+				<img id="adminProfileImage"
+					 src="/images/avatar.png"
+					 class="rounded-circle"
+					 style="width:90px; height:90px; object-fit:cover; margin-right:30px;" />
+			</div>
+		</div>
+
+
+		<!-- start row -->
+		<div class="row">
+			<div class="col-md-4 d-flex">
+				<div class="card flex-fill">
+					<div class="card-body">
+						<div class="mb-3">
+							<h6 class="d-flex align-items-center mb-1"><i class="isax isax-category5 text-default me-2"></i>Overview</h6>
+						</div>
+						<div class="row g-4">
+							<!-- Invoices  -->
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center">
+									<span class="avatar avatar-44 avatar-rounded bg-primary-subtle text-primary flex-shrink-0 me-2">
+										<i class="isax isax-document-text-1 fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Invoices</p>
+										<h6 class="fs-16 fw-semibold mb-0 text-truncate" id="totalInvoices">0</h6>
+									</div>
+								</div>
+							</div>
+
+							<!-- Customers (DYNAMIC) -->
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center me-2">
+									<span class="avatar avatar-44 avatar-rounded bg-success-subtle text-success-emphasis flex-shrink-0 me-2">
+										<i class="isax isax-profile-2user fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Customers</p>
+										<h6 class="fs-16 fw-semibold mb-0 text-truncate" id="totalCustomers">0</h6>
+									</div>
+								</div>
+							</div>
+
+							<!-- Active Products (DYNAMIC ✅) -->
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center">
+									<span class="avatar avatar-44 avatar-rounded bg-info-subtle text-info-emphasis flex-shrink-0 me-2">
+										<i class="isax isax-box fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Active Products</p>
+										<h6 class="fs-16 fw-semibold mb-0 text-truncate" id="activeProducts">0</h6>
+									</div>
+								</div>
+							</div>
+
+							<!-- Low Stock Products (DYNAMIC ✅) -->
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center me-2">
+									<span class="avatar avatar-44 avatar-rounded bg-warning-subtle text-warning-emphasis flex-shrink-0 me-2">
+										<i class="isax isax-danger fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Low Stock</p>
+										<h6 class="fs-16 fw-semibold mb-0 text-truncate" id="lowStockProducts">0</h6>
+									</div>
+								</div>
+							</div>
+						</div>
+
+					</div> <!-- end card body -->
+				</div> <!-- end card -->
+			</div> <!-- end col -->
+			<div class="col-md-4 d-flex">
+				<div class="card flex-fill">
+					<div class="card-body">
+						<div class="mb-3">
+							<h6 class="d-flex align-items-center mb-1"><i class="isax isax-chart-215 text-default me-2"></i>Sales Analytics</h6>
+						</div>
+						<div class="row g-4">
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center">
+									<span class="avatar avatar-44 avatar-rounded bg-primary-subtle text-primary flex-shrink-0 me-2">
+										<i class="isax isax-document-forward fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Total Sales</p>
+										<h6 id="totalSalesAmount" class="fs-16 fw-semibold mb-0">$0</h6>
+									</div>
+								</div>
+							</div>
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center me-2">
+									<span class="avatar avatar-44 avatar-rounded bg-success-subtle text-success-emphasis flex-shrink-0 me-2">
+										<i class="isax isax-programming-arrow fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Purchase</p>
+										<h6 id="totalPurchaseAmount" class="fs-16 fw-semibold mb-0">$0</h6>
+									</div>
+								</div>
+							</div>
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center">
+									<span class="avatar avatar-44 avatar-rounded bg-warning-subtle text-warning-emphasis flex-shrink-0 me-2">
+										<i class="isax isax-dollar-circle fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 mb-0">Expenses</p>
+										<h6 id="totalExpensesAmount" class="fs-16 fw-semibold mb-0">$0</h6>
+									</div>
+								</div>
+							</div>
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center me-2">
+									<span class="avatar avatar-44 avatar-rounded bg-info-subtle text-info-emphasis flex-shrink-0 me-2">
+										<i class="isax isax-flag fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Credits</p>
+										<h6 id="totalCreditsAmount" class="fs-16 fw-semibold mb-0">$0</h6>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div> <!-- end card body -->
+				</div> <!-- end card -->
+			</div> <!-- end col -->
+	<!-- ================= INVOICE STATISTICS CARD ================= -->
+			<div class="col-md-4 d-flex">
+				<div class="card flex-fill">
+					<div class="card-body">
+						<div class="mb-3">
+							<h6 class="d-flex align-items-center mb-1">
+								<i class="isax isax-chart-success5 text-default me-2"></i>
+								Invoice Statistics
+							</h6>
+						</div>
+
+						<div class="row g-4">
+
+							<!-- Invoiced -->
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center">
+									<span class="avatar avatar-44 avatar-rounded bg-primary-subtle text-primary flex-shrink-0 me-2">
+										<i class="isax isax-document fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Invoiced</p>
+										<h6 class="fs-16 fw-semibold mb-0" id="statInvoiced">$0</h6>
+									</div>
+								</div>
+							</div>
+
+							<!-- Received -->
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center me-2">
+									<span class="avatar avatar-44 avatar-rounded bg-success-subtle text-success-emphasis flex-shrink-0 me-2">
+										<i class="isax isax-document-forward fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Received</p>
+										<h6 class="fs-16 fw-semibold mb-0 text-truncate" id="statReceived">$0</h6>
+									</div>
+								</div>
+							</div>
+
+							<!-- Outstanding -->
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center">
+									<span class="avatar avatar-44 avatar-rounded bg-warning-subtle text-warning-emphasis flex-shrink-0 me-2">
+										<i class="isax isax-document-previous fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Outstanding</p>
+										<h6 class="fs-16 fw-semibold mb-0 text-truncate" id="statOutstanding">$0</h6>
+									</div>
+								</div>
+							</div>
+
+							<!-- Overdue -->
+							<div class="col-xl-6">
+								<div class="d-flex align-items-center me-2">
+									<span class="avatar avatar-44 avatar-rounded bg-info-subtle text-info-emphasis flex-shrink-0 me-2">
+										<i class="isax isax-dislike fs-20"></i>
+									</span>
+									<div>
+										<p class="mb-1 text-truncate">Overdue</p>
+										<h6 class="fs-16 fw-semibold text-truncate mb-0" id="statOverdue">$0</h6>
+									</div>
+								</div>
+							</div>
+
+						</div>
+					</div>
+				</div>
+			</div>
+		</div>
+		<!-- end row -->
+		<!-- start row -->
+		<div class="row">
+			<div class="col-md-6 d-flex flex-column">
+				<div class="card overflow-hidden z-1 flex-fill">
+					<div class="card-body">
+						<div class="d-flex align-items-center justify-content-between border-bottom mb-2 pb-2">
+							<div>
+								<p class="mb-1">Total Products</p>
+								<div class="d-flex align-items-center">
+									<h6 class="fs-16 fw-semibold me-2" id="totalProducts">0</h6>
+									<span class="badge badge-sm badge-soft-success">+45<i class="isax isax-arrow-up-15 ms-1"></i></span>
+								</div>
+							</div>
+							<span class="avatar avatar-lg bg-light text-dark avatar-rounded">
+								<i class="isax isax-document-text fs-16"></i>
+							</span>
+						</div>
+						<a asp-controller="Product" asp-action="Index" class="fw-medium text-decoration-underline">
+							View Inventory
+						</a>
+					</div> <!-- end card body -->
+					<div class="position-absolute end-0 bottom-0 z-n1">
+						<img src="~/theme/img/bg/card-bg-01.svg" alt="img">
+					</div>
+				</div> <!-- end card -->
+			</div> <!-- end col -->
+			<div class="col-md-6 d-flex flex-column">
+				<div class="card overflow-hidden z-1 flex-fill">
+					<div class="card-body">
+						<div class="d-flex align-items-center justify-content-between border-bottom mb-2 pb-2">
+							<div>
+								<p class="mb-1">Total Sales</p>
+								<div class="d-flex align-items-center">
+									<h6 class="fs-16 fw-semibold me-2" id="totalOrders">0</h6>
+									<span class="badge badge-sm badge-soft-success">+45<i class="isax isax-arrow-up-15 ms-1"></i></span>
+								</div>
+							</div>
+							<span class="avatar avatar-lg bg-light text-dark avatar-rounded">
+								<i class="isax isax-document-text fs-16"></i>
+							</span>
+						</div>
+						<a asp-controller="Admin" asp-action="Invoices" class="fw-medium text-decoration-underline">
+							View Invoices
+						</a>
+					</div> <!-- end card body -->
+					<div class="position-absolute end-0 bottom-0 z-n1">
+						<img src="~/theme/img/bg/card-bg-02.svg" alt="img">
+					</div>
+				</div> <!-- end card -->
+			</div> <!-- end col -->
+			@* <div class="col-md-4 d-flex flex-column">
+				<div class="card overflow-hidden z-1 flex-fill">
+					<div class="card-body">
+						<div class="d-flex align-items-center justify-content-between border-bottom mb-2 pb-2">
+							<div>
+								<p class="mb-1">Total Quotations</p>
+								<div class="d-flex align-items-center">
+									<h6 class="fs-16 fw-semibold me-2">128</h6>
+									<span class="badge badge-sm badge-soft-success">+45<i class="isax isax-arrow-up-15 ms-1"></i></span>
+								</div>
+							</div>
+							<span class="avatar avatar-lg bg-light text-dark avatar-rounded">
+								<i class="isax isax-document-text fs-16"></i>
+							</span>
+						</div>
+						<a href="quotations.html" class="fw-medium text-decoration-underline">View All</a>
+					</div> <!-- end card body -->
+					<div class="position-absolute end-0 bottom-0 z-n1">
+						<img src="~/theme/img/bg/card-bg-03.svg" alt="img">
+					</div>
+				</div> <!-- end card -->
+			</div> *@
+		</div>
+		<!-- end row -->
+		<!-- start row -->
+		<div class="row">
+			<div class="col-xl-6 d-flex">
+				<div class="card flex-fill">
+					<div class="card-body pb-0">
+						<div class="mb-3">
+							<h6 class="mb-1">Revenue</h6>
+						</div>
+						<div class="d-flex align-items-center justify-content-between flex-wrap gap-3">
+							<div>
+								<p class="mb-1">Total Revenue</p>
+								<div class="d-flex align-items-center">
+							<h6 class="fs-16 fw-semibold me-2" id="totalRevenue">$0</h6>
+									<span class="badge badge-sm badge-soft-success">+45<i class="isax isax-arrow-up-15 ms-1"></i></span>
+								</div>
+							</div>
+							<div class="d-flex align-items-center gap-2">
+								<p class="fs-13 text-dark d-flex align-items-center mb-0"><i class="fa-solid fa-circle text-primary-transparent fs-12 me-1"></i>Received </p>
+								<p class="fs-13 text-dark d-flex align-items-center mb-0"><i class="fa-solid fa-circle text-primary fs-12 me-1"></i>Outstanding</p>
+							</div>
+						</div>
+						<div id="revenue_chart"></div>
+					</div> <!-- end card body -->
+				</div> <!-- end card -->
+			</div> <!-- end col -->
+			<div class="col-xl-6 d-flex">
+				<div class="card flex-fill">
+					<div class="card-body">
+						<div class="mb-3">
+							<h6 class="mb-1">Customers</h6>
+						</div>
+						<div class="table-responsive">
+							<table class="table table-nowrap table-borderless custom-table" id="allCustomersTable">
+								<tbody>
+									<tr>
+										<td>
+											<div class="d-flex align-items-center">
+												<a href="customer-details.html" class="avatar avatar-lg rounded-circle me-2 flex-shrink-0">
+													<img src="assets/img/users/user-06.jpg" class="rounded-circle" alt="img">
+												</a>
+												<div>
+													<h6 class="fs-14 fw-medium mb-1"><a href="customer-details.html">Emily Clark</a></h6>
+													<p class="fs-13">No of Invoices : 45</p>
+												</div>
+											</div>
+										</td>
+										<td>
+											<p class="mb-1">Outstanding </p>
+											<h6 class="fs-14 fw-semibold">$3589</h6>
+										</td>
+										<td>
+											<div class="d-flex align-items-center justify-content-end gap-2">
+
+												<a asp-controller="Admin"
+												   asp-action="InvoiceForm"
+												  
+												   class="btn btn-icon btn-sm btn-light"
+												   data-bs-toggle="tooltip"
+												   data-bs-title="New Invoice">
+													<i class="isax isax-add-circle"></i>
+												</a>
+
+												<div data-bs-toggle="tooltip" data-bs-title="Add Ledger">
+													<a href="#"
+													   class="btn btn-icon btn-sm btn-light"
+													   data-bs-toggle="modal"
+													   data-bs-target="#add_ledger">
+														<i class="isax isax-document-text-1"></i>
+													</a>
+												</div>
+
+											</div>
+										</td>
+									</tr>
+									<tr>
+										<td>
+											<div class="d-flex align-items-center">
+												<a href="customer-details.html" class="avatar avatar-lg rounded-circle me-2 flex-shrink-0">
+													<img src="assets/img/users/user-01.jpg" class="rounded-circle" alt="img">
+												</a>
+												<div>
+													<h6 class="fs-14 fw-medium mb-1"><a href="customer-details.html">John Smith</a></h6>
+													<p class="fs-13">No of Invoices : 16</p>
+												</div>
+											</div>
+										</td>
+										<td>
+											<p class="mb-1">Outstanding </p>
+											<h6 class="fs-14 fw-semibold">$5426</h6>
+										</td>
+										<td>
+											<div class="d-flex align-items-center justify-content-end gap-2">
+												<a href="add-invoice.html" class="btn btn-icon btn-sm btn-light" data-bs-toggle="tooltip" data-bs-title="New Invoice"><i class="isax isax-add-circle"></i></a>
+												<div data-bs-toggle="tooltip" data-bs-title="Add Ledger">
+													<a href="index.html#" class="btn btn-icon btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#add_ledger"><i class="isax isax-document-text-1"></i></a>
+												</div>
+											</div>
+										</td>
+									</tr>
+									<tr>
+										<td>
+											<div class="d-flex align-items-center">
+												<a href="customer-details.html" class="avatar avatar-lg rounded-circle me-2 flex-shrink-0">
+													<img src="assets/img/users/user-38.jpg" class="rounded-circle" alt="img">
+												</a>
+												<div>
+													<h6 class="fs-14 fw-medium mb-1"><a href="customer-details.html">Olivia Harris</a></h6>
+													<p class="fs-13">No of Invoices : 23</p>
+												</div>
+											</div>
+										</td>
+										<td>
+											<p class="mb-1">Outstanding </p>
+											<h6 class="fs-14 fw-semibold">$1493</h6>
+										</td>
+										<td>
+											<div class="d-flex align-items-center justify-content-end gap-2">
+												<a asp-controller="Admin"
+												   asp-action="InvoiceForm"
+												   class="btn btn-icon btn-sm btn-light"
+												   data-bs-toggle="tooltip"
+												   data-bs-title="New Invoice">
+													<i class="isax isax-add-circle"></i>
+												</a>												<div data-bs-toggle="tooltip" data-bs-title="Add Ledger">
+													<a href="index.html#" class="btn btn-icon btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#add_ledger"><i class="isax isax-document-text-1"></i></a>
+												</div>
+											</div>
+										</td>
+									</tr>
+									<tr>
+										<td>
+											<div class="d-flex align-items-center">
+												<a href="customer-details.html" class="avatar avatar-lg rounded-circle me-2 flex-shrink-0">
+													<img src="assets/img/users/user-12.jpg" class="rounded-circle" alt="img">
+												</a>
+												<div>
+													<h6 class="fs-14 fw-medium mb-1"><a href="customer-details.html">William Parker</a></h6>
+													<p class="fs-13">No of Invoices : 58</p>
+												</div>
+											</div>
+										</td>
+										<td>
+											<p class="mb-1">Outstanding </p>
+											<h6 class="fs-14 fw-semibold">$7854</h6>
+										</td>
+										<td>
+											<div class="d-flex align-items-center justify-content-end gap-2">
+												<a asp-controller="Admin"
+												   asp-action="InvoiceForm"
+												   class="btn btn-icon btn-sm btn-light"
+												   data-bs-toggle="tooltip"
+												   data-bs-title="New Invoice">
+													<i class="isax isax-add-circle"></i>
+												</a>
+												<div data-bs-toggle="tooltip" data-bs-title="Add Ledger">
+													<a href="index.html#" class="btn btn-icon btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#add_ledger"><i class="isax isax-document-text-1"></i></a>
+												</div>
+											</div>
+										</td>
+									</tr>
+									<tr>
+										<td>
+											<div class="d-flex align-items-center">
+												<a href="customer-details.html" class="avatar avatar-lg rounded-circle me-2 flex-shrink-0">
+													<img src="assets/img/users/user-02.jpg" class="rounded-circle" alt="img">
+												</a>
+												<div>
+													<h6 class="fs-14 fw-medium mb-1"><a href="customer-details.html">Charlotte Brown</a></h6>
+													<p class="fs-13">No of Invoices : 09</p>
+												</div>
+											</div>
+										</td>
+										<td>
+											<p class="mb-1">Outstanding </p>
+											<h6 class="fs-14 fw-semibold">$4989</h6>
+										</td>
+										<td>
+											<div class="d-flex align-items-center justify-content-end gap-2">
+												<a href="add-invoice.html" class="btn btn-icon btn-sm btn-light" data-bs-toggle="tooltip" data-bs-title="New Invoice"><i class="isax isax-add-circle"></i></a>
+												<div data-bs-toggle="tooltip" data-bs-title="Add Ledger">
+													<a href="index.html#" class="btn btn-icon btn-sm btn-light" data-bs-toggle="modal" data-bs-target="#add_ledger"><i class="isax isax-document-text-1"></i></a>
+												</div>
+											</div>
+										</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<a href="@Url.Action("Index", "Customer")"
+						   class="btn btn-light btn-lg w-100 text-decoration-underline mt-3">
+							All Customers
+						</a>
+
+					</div> <!-- end card body -->
+				</div> <!-- end card -->
+			</div> <!-- end col -->
+		</div>
+		<!-- end row -->
+		<!-- start row -->
+		<div class="row">
+			<div class="col-md-12">
+				<div class="card">
+					<div class="card-body">
+						<div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-3">
+							<h6 class="mb-1">Invoices</h6>
+							<a asp-controller="Admin" asp-action="InvoiceForm" class="btn btn-primary mb-1">View all Invoices</a>
+						</div>
+						<div class="table-responsive no-filter no-pagination">
+							<table class="table table-nowrap border mb-0">
+								<thead>
+									<tr>
+										<th>ID</th>
+										<th>Customer</th>
+										<th>Created On</th>
+										<th>Amount</th>
+										<th>Paid</th>
+										<th>Payment Mode</th>
+										<th>Due Date</th>
+									</tr>
+								</thead>
+								<tbody id="recentInvoicesTable">
+									<!-- AJAX will inject rows here -->
+								</tbody>
+							</table>
+						</div>
+					</div> <!-- end card body -->
+				</div> <!-- end card -->
+			</div> <!-- end col -->
+		</div>
+		<!-- end row -->
+		<!--Recent Transactions-->
+		<!-- start row -->
+		<div class="row">
+			<div class="col-lg-12 col-xl-6 d-flex">
+				<div class="card flex-fill">
+					<div class="card-body pb-1">
+
+						<div class="mb-3">
+							<h6 class="mb-1">Recent Transactions</h6>
+						</div>
+
+
+						<!-- 🔥 DYNAMIC CONTENT HERE -->
+						<div id="recentTransactions"></div>
+
+					</div>
+				</div>
+			</div>
+			@* <div class="col-md-6 col-xl-4 d-flex">
+				<div class="card flex-fill">
+					<div class="card-body">
+						<div class="mb-3">
+							<h6 class="mb-1">Quotations</h6>
+						</div>
+						<div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+							<div class="d-flex align-items-center">
+								<a href="customer-details.html" class="avatar avatar-lg flex-shrink-0 me-2">
+									<img src="assets/img/users/user-02.jpg" class="rounded-circle" alt="img">
+								</a>
+								<div>
+									<h6 class="fs-14 fw-semibold mb-1"><a href="customer-details.html">Emily Clark</a></h6>
+									<p class="fs-13">QU0014</p>
+								</div>
+							</div>
+							<div class="text-end">
+								<span class="badge badge-sm badge-soft-success d-inline-flex align-items-center mb-1">Accepted<i class="isax isax-tick-circle ms-1"></i></span>
+								<p class="fs-13">25 Mar 2025</p>
+							</div>
+						</div>
+						<div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+							<div class="d-flex align-items-center">
+								<a href="customer-details.html" class="avatar avatar-lg flex-shrink-0 me-2">
+									<img src="assets/img/users/user-07.jpg" class="rounded-circle" alt="img">
+								</a>
+								<div>
+									<h6 class="fs-14 fw-semibold mb-1"><a href="customer-details.html">David Anderson</a></h6>
+									<p class="fs-13">QU0147</p>
+								</div>
+							</div>
+							<div class="text-end">
+								<span class="badge badge-sm badge-soft-info d-inline-flex align-items-center mb-1">Sent<i class="isax isax-arrow-right-24 ms-1"></i></span>
+								<p class="fs-13">12 Feb 2025</p>
+							</div>
+						</div>
+						<div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+							<div class="d-flex align-items-center">
+								<a href="customer-details.html" class="avatar avatar-lg flex-shrink-0 me-2">
+									<img src="assets/img/users/user-16.jpg" class="rounded-circle" alt="img">
+								</a>
+								<div>
+									<h6 class="fs-14 fw-semibold mb-1"><a href="customer-details.html">Sophia White</a></h6>
+									<p class="fs-13">QU1947</p>
+								</div>
+							</div>
+							<div class="text-end">
+								<span class="badge badge-sm badge-soft-light d-inline-flex align-items-center text-dark mb-1">Expired<i class="isax isax-timer-pause ms-1"></i></span>
+								<p class="fs-13">08 Mar 2025</p>
+							</div>
+						</div>
+						<div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+							<div class="d-flex align-items-center">
+								<a href="customer-details.html" class="avatar avatar-lg flex-shrink-0 me-2">
+									<img src="assets/img/users/user-08.jpg" class="rounded-circle" alt="img">
+								</a>
+								<div>
+									<h6 class="fs-14 fw-semibold mb-1"><a href="customer-details.html">Michael Johnson</a></h6>
+									<p class="fs-13">QU2842</p>
+								</div>
+							</div>
+							<div class="text-end">
+								<span class="badge badge-sm badge-soft-danger d-inline-flex align-items-center mb-1">Declined<i class="isax isax-close-circle ms-1"></i></span>
+								<p class="fs-13">31 Jan 2025</p>
+							</div>
+						</div>
+						<div class="d-flex align-items-center justify-content-between">
+							<div class="d-flex align-items-center">
+								<a href="customer-details.html" class="avatar avatar-lg flex-shrink-0 me-2">
+									<img src="assets/img/users/user-22.jpg" class="rounded-circle" alt="img">
+								</a>
+								<div>
+									<h6 class="fs-14 fw-semibold mb-1"><a href="customer-details.html">Emily Clark</a></h6>
+									<p class="fs-13">QU7868</p>
+								</div>
+							</div>
+							<div class="text-end">
+								<span class="badge badge-sm badge-soft-success d-inline-flex align-items-center mb-1">Accepted<i class="isax isax-tick-circle ms-1"></i></span>
+								<p class="fs-13">18 Jan 2025</p>
+							</div>
+						</div>
+					</div> <!-- end card body -->
+				</div> <!-- end card -->
+			</div> <!-- end col --> *@
+			<div class="col-md-6 col-xl-6 d-flex flex-column">
+				<div class="card d-flex">
+					<div class="card-body flex-fill">
+						<div class="d-flex align-items-center justify-content-between">
+							<div>
+								<p class="mb-1">Total Income on Invoice</p>
+								<h6 class="fs-16 fw-semibold" id="invoiceIncome">$0</h6>
+							</div>
+							<div>
+								<h6 class="fs-14 fw-semibold mb-1">
+									<span id="incomeGrowth">0</span>
+									<i id="growthIcon" class="isax"></i>
+								</h6>
+								<p class="fs-13">Vs Last Week</p>
+							</div>
+						</div>
+					</div>
+					<div id="invoice_income"></div>
+				</div> <!-- end card -->
+				<div class="card d-flex">
+					<div class="card-body flex-fill">
+						<h6 class="mb-3">Top Sales Statistics</h6>
+
+						<!-- Dynamic Labels -->
+						<div id="topProductsLabels"
+							 class="d-flex align-items-center justify-content-between flex-wrap gap-1 mb-3">
+						</div>
+
+						<!-- Chart -->
+				<div id="total_sales"></div>
+					</div>
+				</div>
+			</div> <!-- end col -->
+		</div>
+		<!-- end row -->
+
+
+
+
+<!-- ========================
+	End Page Content
+========================= -->
+@section Scripts {
+
+	<script>
+
+
+		$(document).ready(function () {
+			loadAdminInfo();
+			setGreeting();
+			startLiveClock();
+			loadSalesAnalytics();
+			loadDashboardStats();
+			loadInvoiceStats();
+			loadRecentInvoices();
+			loadTopCustomers();
+			loadInvoiceIncome();
+			loadTopSellingProducts();
+			loadRecentTransactions();
+					// ✅ Load draft invoice count for welcome banner
+			$.get('/Admin/GetDraftInvoiceCount', function (data) {
+				$('#draftInvoiceCount').text(data.count);
+			});
+		});
+
+
+				// ================= DATE RANGE PICKER =================
+		// Tracks the currently selected range (null = all time)
+		window.dashboardDates = { startDate: null, endDate: null };
+
+		$('#reportrange').daterangepicker(
+			{
+				autoUpdateInput: false,   // don't prefill until user picks
+				showDropdowns: true,
+				linkedCalendars: false,
+				ranges: {
+					'Today':        [moment(), moment()],
+					'Yesterday':    [moment().subtract(1, 'days'), moment().subtract(1, 'days')],
+					'Last 7 Days':  [moment().subtract(6, 'days'), moment()],
+					'Last 30 Days': [moment().subtract(29, 'days'), moment()],
+					'This Month':   [moment().startOf('month'), moment().endOf('month')],
+					'Last Month':   [moment().subtract(1, 'month').startOf('month'),
+									 moment().subtract(1, 'month').endOf('month')],
+					'All Time':     [moment('2000-01-01'), moment()]
+				},
+				locale: {
+					cancelLabel: 'Clear',
+					format: 'DD MMM YY'
+				}
+			},
+			function (start, end, label) {
+				if (label === 'All Time') {
+					window.dashboardDates = { startDate: null, endDate: null };
+					$('.reportrange-picker-field').text('All Time');
+				} else {
+					window.dashboardDates = {
+						startDate: start.format('YYYY-MM-DD'),
+						endDate:   end.format('YYYY-MM-DD')
+					};
+					$('.reportrange-picker-field')
+						.text(start.format('DD MMM YY') + ' – ' + end.format('DD MMM YY'));
+				}
+				refreshDashboard();   // reload everything
+			}
+		);
+
+		// Clear = reset to All Time
+		$('#reportrange').on('cancel.daterangepicker', function () {
+			window.dashboardDates = { startDate: null, endDate: null };
+			$('.reportrange-picker-field').text('All Time');
+			refreshDashboard();
+		});
+
+		// ================= REFRESH ALL DASHBOARD DATA =================
+		function getDates() {
+			return window.dashboardDates;
+		}
+
+		function refreshDashboard() {
+			const d = getDates();
+			loadSalesAnalytics(d);
+			loadDashboardStats(d);
+			loadInvoiceStats(d);
+			loadRecentInvoices(d);
+			loadRecentTransactions(d);
+		}
+
+		// ================= EXPORT =================
+		function buildExportUrl(format) {
+			const d = getDates();
+			let url = `/Admin/ExportDashboard?format=${format}`;
+			if (d.startDate) url += `&startDate=${d.startDate}&endDate=${d.endDate}`;
+			return url;
+		}
+
+		$('#exportPdf').on('click', function (e) {
+			e.preventDefault();
+			window.location.href = buildExportUrl('pdf');
+		});
+
+		$('#exportExcel').on('click', function (e) {
+			e.preventDefault();
+			window.location.href = buildExportUrl('excel');
+		});
+		// ================= ADMIN INFO =================
+		function loadAdminInfo() {
+			$.get('/Admin/GetAdminInfo', function (data) {
+				$('#adminName').text(data.fullName);
+				$('#adminProfileImage').attr('src', data.image);
+			});
+		}
+
+		// ================= GREETING =================
+		function setGreeting() {
+			const hour = new Date().getHours();
+			let greeting = "Hello";
+
+			if (hour >= 5 && hour < 12) greeting = "Good Morning";
+			else if (hour === 12) greeting = "Good Noon";
+			else if (hour >= 13 && hour < 16) greeting = "Good Afternoon";
+			else if (hour >= 16 && hour <= 22) greeting = "Good Evening";
+			else greeting = "Good Night";
+
+			$('#greetingText').text(greeting);
+		}
+
+		// ================= LIVE DATE & TIME =================
+		function startLiveClock() {
+			setInterval(() => {
+				const now = new Date();
+				$('#currentDate').text(
+					now.toLocaleDateString(undefined, {
+						weekday: 'long',
+						day: '2-digit',
+						month: 'short',
+						year: 'numeric'
+					})
+				);
+				$('#currentTime').text(
+					now.toLocaleTimeString(undefined, {
+						hour: '2-digit',
+						minute: '2-digit',
+						second: '2-digit'
+					})
+				);
+			}, 1000);
+		}
+
+				function loadSalesAnalytics(dates = {}) {
+			$.get('/Admin/GetSalesAnalytics', dates, function (data) {
+				$('#totalSalesAmount').text('$' + data.totalSales.toLocaleString());
+				$('#totalPurchaseAmount').text('$' + (data.totalPurchase ?? 0).toLocaleString());
+				$('#totalExpensesAmount').text('$' + (data.totalExpenses ?? 0).toLocaleString());
+				$('#totalCreditsAmount').text('$' + (data.totalCredits ?? 0).toLocaleString());
+			});
+		}
+
+		function loadDashboardStats(dates = {}) {
+			$.get('/Admin/GetDashboardStats', dates, function (data) {
+				$('#totalProducts').text(data.totalProducts);
+				$('#totalInvoices').text(data.totalOrders);
+				$('#activeProducts').text(data.activeProducts);
+				$('#lowStockProducts').text(data.lowStockProducts);
+				$('#totalCustomers').text(data.totalCustomers);
+				$('#totalOrders').text(data.totalOrders);
+				$('#totalRevenue').text('$' + data.totalRevenue.toLocaleString());
+			});
+		}
+
+		function loadInvoiceStats(dates = {}) {
+			$.get('/Admin/GetInvoiceStats', dates, function (data) {
+				$('#statInvoiced').text('$' + data.invoiced.toLocaleString());
+				$('#statReceived').text('$' + data.received.toLocaleString());
+				$('#statOutstanding').text('$' + data.outstanding.toLocaleString());
+				$('#statOverdue').text('$' + data.overdue.toLocaleString());
+			});
+		}
+
+		function loadRecentInvoices(dates = {}) {
+			$.get('/Admin/GetRecentInvoices', dates, function (list) {
+				let rows = '';
+
+				list.forEach(i => {
+					const initial = i.customerName.charAt(0).toUpperCase();
+
+					const avatar = i.customerImage
+						? `<img src="${i.customerImage}"
+							   class="rounded-circle"
+							   style="width:36px;height:36px;object-fit:cover;">`
+						: `<div class="avatar avatar-sm rounded-circle bg-primary text-white
+								   d-flex align-items-center justify-content-center"
+								   style="width:36px;height:36px;font-weight:bold;">
+							   ${initial}
+						   </div>`;
+
+					rows += `
+					<tr>
+						<td>#INV${i.orderId}</td>
+						<td>
+							<div class="d-flex align-items-center">
+								${avatar}
+								<div class="ms-2">
+									<h6 class="fs-14 fw-medium mb-0">${i.customerName}</h6>
+								</div>
+							</div>
+						</td>
+						<td>${new Date(i.createdAt).toLocaleDateString()}</td>
+						<td>$${i.totalAmount.toLocaleString()}</td>
+						<td>$${i.paidAmount.toLocaleString()}</td>
+						<td>${i.paymentMode}</td>
+						<td>${new Date(i.dueDate).toLocaleDateString()}</td>
+					</tr>`;
+				});
+
+				$('#recentInvoicesTable').html(rows);
+			});
+		}
+
+		function loadRecentTransactions(dates = {}) {
+			$.get('/Admin/GetRecentTransactions', dates, function (data) {
+				let html = '';
+
+				const groups = ["Today", "Yesterday", "Older"];
+
+				groups.forEach(group => {
+
+					const filtered = data.filter(x => x.group === group);
+
+					if (filtered.length === 0) return;
+
+					html += `<h6 class="fs-14 fw-semibold mb-3">${group}</h6>`;
+
+					filtered.forEach(t => {
+
+						const isPositive = t.status === "Paid";
+
+						// GREEN = money received
+						// RED = failed/pending/refund
+						const badgeClass = isPositive
+							? "badge-soft-success"
+							: "badge-soft-danger";
+
+						const sign = isPositive ? "+" : "-";
+
+						html += `
+						<div class="d-flex align-items-center justify-content-between mb-3">
+
+							<div class="d-flex align-items-center">
+								<div class="avatar avatar-md flex-shrink-0 me-2">
+									<div class="bg-primary text-white d-flex align-items-center justify-content-center rounded-circle"
+										 style="width:40px;height:40px;font-weight:bold;">
+										${t.customerName.charAt(0)}
+									</div>
+								</div>
+
+								<div>
+									<h6 class="fs-14 fw-semibold mb-1">${t.customerName}</h6>
+									<p class="fs-13">#INV${t.invoiceId}</p>
+								</div>
+							</div>
+
+							<div class="text-end">
+								<span class="badge badge-lg ${badgeClass}">
+									${sign} $${t.amount.toLocaleString()}
+								</span>
+							</div>
+
+						</div>`;
+					});
+
+					if (group !== "Older") {
+						html += `<hr>`;
+					}
+				});
+
+				$('#recentTransactions').html(html);
+			});
+		}
+		//======loadInvoiceIncome========
+		function loadInvoiceIncome() {
+			$.get('/Admin/GetInvoiceIncomeStats', function (data) {
+
+				$('#invoiceIncome').text('$' + data.totalIncome.toLocaleString());
+				$('#incomeGrowth').text(data.growth);
+
+				if (data.growth >= 0) {
+					$('#growthIcon')
+						.removeClass()
+						.addClass('isax isax-arrow-circle-up4 text-success');
+				} else {
+					$('#growthIcon')
+						.removeClass()
+						.addClass('isax isax-arrow-circle-down text-danger');
+				}
+			});
+		}
+
+		//=======loadTopSellingProducts====
+		function loadTopSellingProducts() {
+			$.get('/Admin/GetTopSellingProducts', function (data) {
+
+				let labelsHtml = '';
+				let series = [];
+				let labels = [];
+
+				const colors = ['text-pink', 'text-secondary', 'text-success'];
+
+				data.forEach((p, index) => {
+
+					// Labels (names)
+					labels.push(p.product);
+
+					// Chart values
+					series.push(p.totalSold);
+
+					// Dynamic label UI
+					labelsHtml += `
+						<p class="d-flex align-items-center fs-13 text-dark mb-0">
+							<i class="fa-solid fa-circle fs-8 me-1 ${colors[index]}"></i>
+							${p.product}
+						</p>`;
+				});
+
+				$('#topProductsLabels').html(labelsHtml);
+
+				renderSalesChart(series, labels);
+			});
+		}
+		function renderSalesChart(series, labels) {
+
+			// Destroy old chart if exists
+			if (window.salesChart) {
+				window.salesChart.destroy();
+			}
+
+			var options = {
+				chart: {
+					type: 'donut',
+					height: 230
+				},
+				series: series,
+				labels: labels,
+				colors: ['#ff6b9d', '#6c757d', '#28c76f'], // pink, gray, green
+				legend: {
+					show: false
+				},
+				dataLabels: {
+					enabled: false
+				},
+				plotOptions: {
+					pie: {
+						donut: {
+							size: '60%'
+						}
+					}
+				}
+			};
+
+			window.salesChart = new ApexCharts(document.querySelector("#total_sales"), options);
+			window.salesChart.render();
+		}
+
+		
+
+		// ================= TOP CUSTOMERS =================
+				function loadTopCustomers() {
+			$.get('/Admin/GetTopCustomers', function (list) {
+				let rows = '';
+
+				list.forEach(c => {
+					const initial = c.name.charAt(0).toUpperCase();
+
+					const avatar = c.image
+						? `<img src="${c.image}" class="rounded-circle" style="width:44px;height:44px;object-fit:cover;">`
+						: `<div class="avatar avatar-lg rounded-circle bg-primary text-white d-flex align-items-center justify-content-center" style="width:44px;height:44px;font-weight:bold;">${initial}</div>`;
+
+					// ✅ Encode customer name and email for URL params
+					const encodedName = encodeURIComponent(c.name);
+					const encodedEmail = encodeURIComponent(c.email ?? '');
+
+					rows += `
+					<tr>
+						<td>
+							<div class="d-flex align-items-center">
+								${avatar}
+								<div class="ms-2">
+									<h6 class="fs-14 fw-medium mb-1">${c.name}</h6>
+									<p class="fs-13">No of Invoices : ${c.invoiceCount}</p>
+								</div>
+							</div>
+						</td>
+						<td>
+							<p class="mb-1">Outstanding</p>
+							<h6 class="fs-14 fw-semibold">$${c.outstanding.toLocaleString()}</h6>
+						</td>
+						<td>
+							<div class="d-flex align-items-center justify-content-end gap-2">
+
+								<!-- ✅ NEW INVOICE for this customer -->
+								<a href="/Admin/InvoiceForm?customerName=${encodedName}&customerEmail=${encodedEmail}"
+								   class="btn btn-icon btn-sm btn-light"
+								   data-bs-toggle="tooltip"
+								   data-bs-title="New Invoice">
+									<i class="isax isax-add-circle"></i>
+								</a>
+
+								<!-- ✅ VIEW LEDGER (all invoices for this customer) -->
+								<a href="/Admin/Invoices?search=${encodedName}"
+								   class="btn btn-icon btn-sm btn-light"
+								   data-bs-toggle="tooltip"
+								   data-bs-title="View Ledger">
+									<i class="isax isax-document-text-1"></i>
+								</a>
+
+							</div>
+						</td>
+					</tr>`;
+				});
+
+				$('#allCustomersTable tbody').html(rows);
+
+				// Re-init tooltips after dynamic render
+				$('[data-bs-toggle="tooltip"]').each(function () {
+					new bootstrap.Tooltip(this);
+				});
+			});
+		}
+	</script>
+}
+
+

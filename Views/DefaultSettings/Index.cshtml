@@ -1,0 +1,135 @@
+﻿@model EcomSaaS.Models.DefaultSettings
+@{
+    ViewData["Title"] = "Default Settings";
+    Layout = "_AdminLayout";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header">
+        <h5 class="mb-0">Default Settings</h5>
+    </div>
+
+    <div class="card-body">
+        <form asp-action="Index" method="post" enctype="multipart/form-data">
+
+            <!-- Row 1 -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Company Name <span class="text-danger">*</span></label>
+                    <input asp-for="CompanyName" class="form-control" />
+                    <span asp-validation-for="CompanyName" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Email <span class="text-danger">*</span></label>
+                    <input asp-for="DefaultEmail" class="form-control" />
+                    <span asp-validation-for="DefaultEmail" class="text-danger"></span>
+                </div>
+            </div>
+
+            <!-- Row 2 -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Phone <span class="text-danger">*</span></label>
+                    <input asp-for="CompanyPhone" class="form-control" />
+                    <span asp-validation-for="CompanyPhone" class="text-danger"></span>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Developed By <span class="text-danger">*</span></label>
+                    <input asp-for="DevelopedBy" class="form-control" />
+                    <span asp-validation-for="DevelopedBy" class="text-danger"></span>
+                </div>
+            </div>
+            <!-- Row 3 -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Address</label>
+                    <textarea asp-for="Address" class="form-control" rows="3"></textarea>
+                </div>
+                
+                <div class="col-md-6 mb-3">
+                    <label>Facebook URL</label>
+                    <input asp-for="FacebookUrl" class="form-control" />
+                </div>
+
+            </div>
+            <!-- Row 4 -->
+            
+
+            
+
+            <!-- Row 5 -->
+            @* <div class="row">
+                 <div class="col-md-6 mb-3">
+                    <label class="form-label">Currency</label>
+                    <select asp-for="Currency" class="form-select">
+                        <option value="USD">USD $ | United States</option>
+                        <option value="EUR">EUR € | Euro</option>
+                        <option value="GBP">GBP £ | United Kingdom</option>
+                        <option value="PKR">PKR ₨ | Pakistan</option>
+                        <option value="INR">INR ₹ | India</option>
+                        <option value="AED">AED د.إ | UAE</option>
+                        <option value="SAR">SAR ﷼ | Saudi Arabia</option>
+                        <option value="VND">VND ₫ | Vietnam</option>
+                    </select>
+                </div >
+                
+                
+            </div>*@
+
+            <!-- Row 6 -->
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Pinterest URL</label>
+                    <input asp-for="PinterestUrl" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Instagram URL</label>
+                    <input asp-for="InstagramUrl" class="form-control" />
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>TikTok URL</label>
+                    <input asp-for="TiktokUrl" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Twitter URL</label>
+                    <input asp-for="TwitterUrl" class="form-control" />
+                </div>
+            </div>
+            <div class="row">
+                <div class="col-md-6 mb-3">
+                    <label>Logo</label>
+                    <input type="file" name="LogoFile" class="form-control" />
+                </div>
+                <div class="col-md-6 mb-3">
+                    <label>Footer</label>
+                    <input asp-for="Footer" class="form-control" />
+                </div>
+                
+            </div>
+
+            
+
+            <!-- Buttons -->
+            <!-- Buttons -->
+            <div class="mt-4 d-flex justify-content-between align-items-center">
+                <div>
+                    <button type="submit" class="btn btn-primary">
+                        Save
+                    </button>
+                    <a href="/Admin/Dashboard" class="btn btn-secondary ms-2">Cancel</a>
+                </div>
+                <div>
+                    <a href="/Settings/TopBar" class="btn btn-primary">
+                        Top Bar Settings
+                    </a>
+                </div>
+            </div>
+
+        </form>
+    </div>
+</div>

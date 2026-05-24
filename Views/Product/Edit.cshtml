@@ -1,0 +1,294 @@
+﻿@model EcomSaaS.Models.Product
+
+@{
+    ViewData["Title"] = "Edit Product";
+    Layout = "_AdminLayout";
+}
+<link href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css" rel="stylesheet" />
+
+<style>
+    .card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+    .form-control {
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+    }
+
+    /* Capsule Toggle */
+    .toggle-container {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-top: 5px;
+    }
+
+    .toggle-switch {
+        position: relative;
+        width: 46px;
+        height: 24px;
+    }
+
+        .toggle-switch input {
+            display: none;
+        }
+
+    .toggle-slider {
+        position: absolute;
+        cursor: pointer;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background-color: #ccc;
+        transition: 0.4s;
+        border-radius: 999px;
+    }
+
+        .toggle-slider:before {
+            content: "";
+            position: absolute;
+            height: 18px;
+            width: 18px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            border-radius: 50%;
+            transition: 0.4s;
+        }
+
+    .toggle-switch input:checked + .toggle-slider {
+        background-color: #7c3aed; /* purple */
+    }
+
+        .toggle-switch input:checked + .toggle-slider:before {
+            transform: translateX(22px);
+        }
+
+    .toggle-label {
+        font-weight: 600;
+        color: #374151;
+    }
+
+    /* Buttons */
+    .form-actions {
+        margin-top: 20px;
+    }
+
+    .btn {
+        padding: 8px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+    }
+
+    .btn-save {
+        background: #7c3aed;
+        color: #fff;
+        border: none;
+    }
+
+    .btn-cancel {
+        background: #374151;
+        color: #fff;
+        margin-left: 10px;
+        border: none;
+    }
+
+    /* Select2 styling */
+    .select2-container .select2-selection--single {
+        height: 40px !important;
+        padding: 6px 12px;
+        border: 1px solid #d1d5db !important;
+        border-radius: 6px !important;
+        font-size: 14px;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__rendered {
+        line-height: 26px !important;
+    }
+
+    .select2-container--default .select2-selection--single .select2-selection__arrow {
+        height: 100% !important;
+    }
+</style>
+
+<div class="card">
+    <h2>Edit Product</h2>
+
+    <form asp-action="Edit" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+
+        <!-- Row 1: Name + Code -->
+        <div class="form-grid mb-3">
+            <div class="form-group">
+                <label asp-for="Name">Product Name</label>
+                <input asp-for="Name" class="form-control" />
+                <span asp-validation-for="Name" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Code">Product Code</label>
+                <input asp-for="Code" class="form-control" />
+                <span asp-validation-for="Code" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Row 2: Stock + Price + Active -->
+        <div class="form-grid mb-3" style="grid-template-columns: repeat(3, 1fr);">
+            <div class="form-group">
+                <label asp-for="StockQuantity">Stock Quantity</label>
+                <input asp-for="StockQuantity" class="form-control" />
+                <span asp-validation-for="StockQuantity" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="Price">Price</label>
+                <input asp-for="Price" class="form-control" />
+                <span asp-validation-for="Price" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label>Active</label>
+                <div class="toggle-container">
+                    <label class="toggle-switch">
+                        <input asp-for="IsActive" type="checkbox" id="IsActive" />
+                        <span class="toggle-slider"></span>
+                    </label>
+                    <span id="toggleStatus" class="toggle-label">
+                        @(Model != null && Model.IsActive ? "Enabled" : "Disabled")
+                    </span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Row 3: Category + Brand -->
+        <div class="form-grid mb-3">
+            <div class="form-group">
+                <label asp-for="CategoryId">Category</label>
+                <select asp-for="CategoryId" id="CategoryId" class="form-control"></select>
+                <span asp-validation-for="CategoryId" class="text-danger"></span>
+            </div>
+            <div class="form-group">
+                <label asp-for="BrandId">Brand</label>
+                <select asp-for="BrandId" id="BrandId" class="form-control"></select>
+                <span asp-validation-for="BrandId" class="text-danger"></span>
+            </div>
+        </div>
+
+        <!-- Row 4: Image -->
+        <div class="form-group mb-3" style="margin-top:20px;">
+            <label for="ProductImage">Product Image</label>
+            <input type="file" id="ProductImage" name="ProductImage" class="form-control" accept="image/*" />
+            @if (Model.ImageUrl != null)
+            {
+                <div style="margin-top:10px;">
+                    <img src="@Model.ImageUrl" alt="Product Image" class="img-fluid" style="max-height: 200px; object-fit: cover;" />
+                </div>
+            }
+        </div>
+
+        <!-- Row 5: Description -->
+        <div class="form-group mb-3" style="margin-top:20px;">
+            <label asp-for="Description">Description</label>
+            <textarea asp-for="Description" class="form-control"></textarea>
+            <span asp-validation-for="Description" class="text-danger"></span>
+        </div>
+
+        <!-- Actions -->
+        <div class="form-actions mb-3">
+            <button type="submit" class="btn btn-save">💾 Update</button>
+            <a asp-action="Index" class="btn btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+@section Scripts {
+    <script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"></script>
+    <script>
+        $(function () {
+            // ✅ Toggle
+            $('#IsActive').on('change', function () {
+                $('#toggleStatus').text($(this).is(':checked') ? 'Enabled' : 'Disabled');
+            });
+
+            // ✅ Category Select2
+            $('#CategoryId').select2({
+                placeholder: "Select a Category",
+                allowClear: true,
+                width: '100%',
+                ajax: {
+                    url: '/Product/GetCategories',
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({ term: params.term }),
+                    processResults: data => ({ results: data })
+                }
+            });
+
+            // ✅ Brand Select2
+            $('#BrandId').select2({
+                placeholder: "Select a Brand",
+                allowClear: true,
+                width: '100%',
+                ajax: {
+                    url: '/Product/GetBrands',
+                    dataType: 'json',
+                    delay: 250,
+                    data: params => ({ term: params.term }),
+                    processResults: data => ({ results: data })
+                }
+            });
+
+            // ✅ Preselect Category
+            let selectedCategoryId = '@Model.CategoryId';
+            let selectedCategoryName = '@ViewData["SelectedCategory"]';
+            if (selectedCategoryId && selectedCategoryName) {
+                let option = new Option(selectedCategoryName, selectedCategoryId, true, true);
+                $('#CategoryId').append(option).trigger('change');
+            }
+
+            // ✅ Preselect Brand
+            let selectedBrandId = '@Model.BrandId';
+            let selectedBrandName = '@ViewData["SelectedBrand"]';
+            if (selectedBrandId && selectedBrandName) {
+                let option = new Option(selectedBrandName, selectedBrandId, true, true);
+                $('#BrandId').append(option).trigger('change');
+            }
+        });
+    </script>
+    <partial name="_ValidationScriptsPartial" />
+}

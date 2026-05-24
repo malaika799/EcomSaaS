@@ -1,0 +1,435 @@
+﻿@{
+    ViewData["Title"] = "Invoice Details";
+    Layout = "_AdminLayout";
+    int invoiceId = ViewBag.InvoiceId is int id ? id : 0;
+    string invoiceSource = ViewBag.InvoiceSource as string ?? "invoice";
+}
+
+<!-- Start Content -->
+<div class="content">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div>
+                <div class="d-flex align-items-center justify-content-between flex-wrap row-gap-3 mb-3">
+                    <h6>
+                        <a asp-controller="Admin" asp-action="Invoices">
+                            <i class="isax isax-arrow-left me-2"></i>Invoice
+                        </a>
+                    </h6>
+                    <div class="d-flex align-items-center flex-wrap row-gap-3">
+                        <a href="javascript:void(0);" id="btnDownloadPdf"
+                           class="btn btn-outline-white d-inline-flex align-items-center me-3">
+                            <i class="isax isax-document-like me-1"></i>Download PDF
+                        </a>
+                        <a href="javascript:void(0);" id="btnPrint"
+                           class="btn btn-outline-white d-inline-flex align-items-center me-3">
+                            <i class="isax isax-printer me-1"></i>Print
+                        </a>
+                        <a asp-controller="Admin" asp-action="InvoiceForm"
+                           asp-route-id="@invoiceId"
+                           class="btn btn-outline-white d-inline-flex align-items-center me-3">
+                            <i class="isax isax-edit me-1"></i>Edit
+                        </a>
+                        <a href="javascript:void(0);"
+                           class="btn btn-primary d-inline-flex align-items-center"
+                           data-bs-toggle="offcanvas" data-bs-target="#customcanvas">
+                            <i class="isax isax-eye me-1"></i>View Details
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Loading state -->
+                <div id="loadingState" class="text-center py-5">
+                    <div class="spinner-border text-primary me-2"></div>
+                    <span class="text-muted">Loading invoice…</span>
+                </div>
+
+                <!-- Invoice card (hidden until loaded) -->
+                <div id="invoiceCard" class="card" style="display:none;">
+                    <div class="card-body">
+
+                        <!-- Header band -->
+                        <div class="bg-light p-4 rounded position-relative mb-3">
+                            <div class="position-absolute top-0 end-0 z-0">
+                                <img src="~/theme/img/bg/card-bg.png" alt="">
+                            </div>
+
+                            <div class="d-flex align-items-center justify-content-between border-bottom flex-wrap mb-3 pb-2 position-relative z-1">
+                                <div class="mb-3">
+                                    <h4 class="mb-1">Invoice</h4>
+                                    <div class="d-flex align-items-center flex-wrap row-gap-3">
+                                        <div class="me-4">
+                                            <h6 class="fs-14 fw-semibold mb-1" id="dFromCompany"></h6>
+                                            <p id="dFromAddress"></p>
+                                        </div>
+                                        <span id="dStatusBadgeImg"></span>
+                                    </div>
+                                </div>
+                                <div class="mb-3">
+                                    <img id="dCompanyLogo" src="" alt="Company Logo" style="max-height:56px; max-width:160px; object-fit:contain; display:none;">
+                                </div> <img src="~/theme/img/invoice-logo-white-2.svg" class="invoice-logo-white" alt="">
+                                
+                            </div>
+
+                            <div class="row gy-3 position-relative z-1">
+                                <!-- Invoice Details -->
+                                <div class="col-lg-4">
+                                    <h6 class="mb-2 fs-16 fw-semibold">Invoice Details</h6>
+                                    <p class="mb-1">Invoice Number : <span class="text-dark" id="dInvNum"></span></p>
+                                    <p class="mb-1">Reference : <span class="text-dark" id="dRefNum"></span></p>
+                                    <p class="mb-1">Issued On : <span class="text-dark" id="dInvDate"></span></p>
+                                    <p class="mb-1">Due Date : <span class="text-dark" id="dDueDate"></span></p>
+                                    <p class="mb-1">Payment : <span class="text-dark" id="dPayMethod"></span></p>
+                                    <span id="dStatusBadge" class="badge"></span>
+                                </div>
+                                <!-- Bill From -->
+                                <div class="col-lg-4">
+                                    <h6 class="mb-2 fs-16 fw-semibold">Billing From</h6>
+                                    <h6 class="fs-14 fw-semibold mb-1" id="dFromCompany2"></h6>
+                                    <p class="mb-1" id="dFromAddr2"></p>
+                                    <p class="mb-1">Phone : <span id="dFromPhone"></span></p>
+                                    <p class="mb-1">Email : <span id="dFromEmail"></span></p>
+                                </div>
+                                <!-- Bill To -->
+                                <div class="col-lg-4">
+                                    <h6 class="mb-2 fs-16 fw-semibold">Billing To</h6>
+                                    <div class="bg-white rounded p-3">
+                                        <div class="d-flex align-items-center mb-1">
+                                            <div class="rounded-circle bg-primary text-white d-flex align-items-center justify-content-center fw-bold me-2"
+                                                 style="width:40px;height:40px;font-size:16px;" id="dCustAvatar"></div>
+                                            <div>
+                                                <h6 class="fs-14 fw-semibold" id="dCustName"></h6>
+                                            </div>
+                                        </div>
+                                        <p class="mb-1" id="dCustAddr"></p>
+                                        <p class="mb-1">Phone : <span id="dCustPhone"></span></p>
+                                        <p class="mb-1">Email : <span id="dCustEmail"></span></p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Items table -->
+                        <div class="mb-3">
+                            <h6 class="mb-3">Product / Service Items</h6>
+                            <div class="table-responsive rounded border-bottom-0 border table-nowrap">
+                                <table class="table m-0">
+                                    <thead class="table-dark">
+                                        <tr>
+                                            <th>#</th>
+                                            <th>Product/Service</th>
+                                            <th>Quantity</th>
+                                            <th>Unit</th>
+                                            <th>Rate</th>
+                                            <th>Discount</th>
+                                            <th>Tax (%)</th>
+                                            <th>Amount</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody id="dItemsBody"></tbody>
+                                </table>
+                            </div>
+                        </div>
+
+                        <!-- Summary + Bank / Notes -->
+                        <div class="border-bottom mb-3">
+                            <div class="row">
+                                <!-- Notes / Terms -->
+                                <div class="col-lg-6">
+                                    <div class="p-4">
+                                        <div id="dBankSection" style="display:none;">
+                                            <h6 class="mb-2">Bank Details</h6>
+                                            <p id="dBankDetails" class="text-muted" style="white-space:pre-line;"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                                <!-- Totals -->
+                                <div class="col-lg-6">
+                                    <div class="mb-3 p-4">
+                                        <div class="d-flex align-items-center justify-content-between mb-3">
+                                            <h6 class="fs-14 fw-semibold">Amount</h6>
+                                            <h6 class="fs-14 fw-semibold" id="dSubtotal"></h6>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between mb-3" id="dTaxLine">
+                                            <h6 class="fs-14 fw-semibold">Tax</h6>
+                                            <h6 class="fs-14 fw-semibold" id="dTaxAmt"></h6>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3" id="dDiscLine">
+                                            <h6 class="fs-14 fw-semibold">Discount</h6>
+                                            <h6 class="fs-14 fw-semibold text-danger" id="dDiscAmt"></h6>
+                                        </div>
+                                        <div class="d-flex align-items-center justify-content-between border-bottom pb-3 mb-3">
+                                            <h6 id="dTotalLabel">Total</h6>
+                                            <h6 id="dTotal"></h6>
+                                        </div>
+                                        <div>
+                                            <h6 class="fs-14 fw-semibold mb-1">Total In Words</h6>
+                                            <p id="dTotalWords" class="text-muted fst-italic"></p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Terms + Signature -->
+                        <div class="row">
+                            <div class="col-lg-7">
+                                <div class="mb-3">
+                                    <div class="mb-3" id="dTermsSection" style="display:none;">
+                                        <h6 class="fs-14 fw-semibold mb-1">Terms and Conditions</h6>
+                                        <p id="dTerms"></p>
+                                    </div>
+                                    <div id="dNotesSection" style="display:none;">
+                                        <h6 class="fs-14 fw-semibold mb-1">Notes</h6>
+                                        <p id="dNotes"></p>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-lg-5">
+                                <div class="text-lg-end mb-3">
+                                    <h6 class="fs-14 fw-semibold mb-1" id="dFromCompany3"></h6>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Footer band -->
+                        <div class="bg-light d-flex align-items-center justify-content-between p-4 rounded">
+                            <div>
+                                <h6 class="fs-14 fw-semibold mb-1" id="dFromCompany4"></h6>
+                                <p id="dFromAddr4"></p>
+                            </div>
+                            <div>
+                                <img id="dCompanyLogo2" src="" alt="Company Logo" style="max-height:40px; max-width:140px; object-fit:contain; display:none;">
+                            </div>
+                        </div>
+
+                    </div><!-- end card-body -->
+                </div><!-- end card -->
+                <!-- Error state -->
+                <div id="errorState" class="alert alert-danger" style="display:none;">
+                    Invoice not found or failed to load.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Offcanvas: View Details -->
+<div class="offcanvas offcanvas-offset offcanvas-end" tabindex="-1" id="customcanvas">
+    <div class="offcanvas-header d-block pb-0">
+        <div class="border-bottom d-flex align-items-center justify-content-between pb-3">
+            <h6 class="offcanvas-title">Details</h6>
+            <button type="button" class="btn-close btn-close-modal custom-btn-close"
+                    data-bs-dismiss="offcanvas" aria-label="Close">
+                <i class="fa-solid fa-x"></i>
+            </button>
+        </div>
+    </div>
+    <div class="offcanvas-body pt-3">
+        <div>
+            <h6 class="fs-16 fw-semibold mb-2">Invoice Summary</h6>
+            <div class="border-bottom mb-3 pb-3">
+                <div class="row">
+                    <div class="col-6">
+                        <h6 class="fs-14 fw-semibold mb-1">Invoice #</h6>
+                        <p id="ocInvNum">—</p>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="fs-14 fw-semibold mb-1">Status</h6>
+                        <p id="ocStatus">—</p>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="fs-14 fw-semibold mb-1">Invoice Date</h6>
+                        <p id="ocDate">—</p>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="fs-14 fw-semibold mb-1">Due Date</h6>
+                        <p id="ocDue">—</p>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="fs-14 fw-semibold mb-1">Total Amount</h6>
+                        <p id="ocTotal">—</p>
+                    </div>
+                    <div class="col-6">
+                        <h6 class="fs-14 fw-semibold mb-1">Payment</h6>
+                        <p id="ocPay">—</p>
+                    </div>
+                </div>
+            </div>
+            <h6 class="fs-16 fw-semibold mb-2">Customer</h6>
+            <div class="border-bottom mb-3 pb-3">
+                <p class="mb-1 fw-semibold" id="ocCustName">—</p>
+                <p class="mb-1 text-muted" id="ocCustEmail">—</p>
+                <p class="mb-1 text-muted" id="ocCustPhone">—</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        const INVOICE_ID = @Json.Serialize(invoiceId);
+        const INVOICE_SOURCE = @Json.Serialize(invoiceSource);
+        const SYMS = { USD:'$', EUR:'€', GBP:'£', PKR:'₨', INR:'₹' };
+
+        $(document).ready(function () {
+            loadInvoice();
+            $('#btnDownloadPdf').on('click', () => {
+                window.open('/Admin/DownloadInvoicePdf/' + INVOICE_ID, '_blank');
+            });
+            $('#btnPrint').on('click', () => window.print());
+        });
+
+        function loadInvoice() {
+            $.get('/Admin/GetInvoiceDetails', { id: INVOICE_ID, source: INVOICE_SOURCE }, function (d) {
+                if (!d) { $('#loadingState').hide(); $('#errorState').show(); return; }
+                populate(d);
+                $('#loadingState').hide();
+                $('#invoiceCard').show();
+            }).fail(function () {
+                $('#loadingState').hide();
+                $('#errorState').show();
+            });
+        }
+                function populate(d) {
+            const s = SYMS[d.currency] || '$';
+            const cur = d.currency || 'USD';
+
+            // ── Company logo ──────────────────────────────────────────
+            if (d.companyLogo) {
+                $('#dCompanyLogo').attr('src', d.companyLogo).show();
+                $('#dCompanyLogo2').attr('src', d.companyLogo).show();
+            }
+
+            // ── Invoice meta ──────────────────────────────────────────
+            $('#dInvNum').text(d.invoiceNumber || '—');
+            $('#dRefNum').text(d.referenceNumber || '—');
+            $('#dInvDate').text(d.invoiceDate || '—');
+            $('#dDueDate').text(d.dueDate || '—');
+            $('#dPayMethod').text(d.paymentMethod || '—');
+
+            // ── Paid / Not-paid stamp image ───────────────────────────
+            const isPaid = d.status === 'Paid';
+            $('#dStatusBadgeImg').html(
+                isPaid
+                    ? `<img src="/theme/img/icons/paid.png" alt="Paid" style="width:60px;">`
+                    : `<img src="/theme/img/icons/not-paid.png" alt="Not Paid" style="width:60px;">`
+            );
+
+            // ── Status badge pill ─────────────────────────────────────
+            const statusMap = {
+                'Paid':           ['bg-success',   'isax-tick-circle'],
+                'Overdue':        ['bg-danger',    'isax-danger'],
+                'Partially Paid': ['bg-info',      'isax-timer'],
+                'Unpaid':         ['bg-warning',   'isax-slash'],
+                'Draft':          ['bg-secondary', 'isax-note'],
+                'Cancelled':      ['bg-danger',    'isax-close-circle'],
+            };
+            const [bgCls, icon] = statusMap[d.status] || ['bg-secondary', 'isax-info-circle'];
+            $('#dStatusBadge')
+                .removeClass()
+                .addClass(`badge ${bgCls} d-inline-flex align-items-center gap-1`)
+                .html(`${d.status} <i class="isax ${icon}"></i>`);
+
+            // ── Bill From ─────────────────────────────────────────────
+            $('#dFromCompany,#dFromCompany2,#dFromCompany3,#dFromCompany4').text(d.fromCompany || '');
+            $('#dFromAddress,#dFromAddr2,#dFromAddr4').text(d.fromAddress || '');
+            $('#dFromPhone').text(d.fromPhone || '');
+            $('#dFromEmail').text(d.fromEmail || '');
+
+            // ── Bill To ───────────────────────────────────────────────
+            $('#dCustAvatar').text((d.customerName || '?').charAt(0).toUpperCase());
+            $('#dCustName').text(d.customerName || '');
+            $('#dCustEmail').text(d.customerEmail || '');
+            $('#dCustPhone').text(d.customerPhone || '');
+            $('#dCustAddr').text(d.customerAddress || '');
+
+            // ── Offcanvas ─────────────────────────────────────────────
+            $('#ocInvNum').text(d.invoiceNumber);
+            $('#ocStatus').text(d.status);
+            $('#ocDate').text(d.invoiceDate);
+            $('#ocDue').text(d.dueDate || '—');
+            $('#ocTotal').text(s + Number(d.totalAmount).toFixed(2));
+            $('#ocPay').text(d.paymentMethod || '—');
+            $('#ocCustName').text(d.customerName);
+            $('#ocCustEmail').text(d.customerEmail);
+            $('#ocCustPhone').text(d.customerPhone);
+
+            // ── Items ─────────────────────────────────────────────────
+            const items = d.items || [];
+            let rows = '', calcSubtotal = 0, calcTax = 0, calcDisc = 0;
+
+            items.forEach((item, idx) => {
+                const base = item.qty * item.rate;
+                const disc = base * (item.discount / 100);
+                const after = base - disc;
+                const tax  = d.enableTax ? after * (item.tax / 100) : 0;
+                const amt  = after + tax;
+                calcSubtotal += base;
+                calcDisc     += disc;
+                calcTax      += tax;
+
+                rows += `<tr>
+                    <td>${idx + 1}</td>
+                    <td class="text-dark">${esc(item.name)}</td>
+                    <td>${item.qty}</td>
+                    <td>${esc(item.unit)}</td>
+                    <td>${s}${Number(item.rate).toFixed(2)}</td>
+                    <td>${item.discount}%</td>
+                    <td>${item.tax}%</td>
+                    <td class="fw-semibold">${s}${amt.toFixed(2)}</td>
+                </tr>`;
+            });
+            $('#dItemsBody').html(rows || '<tr><td colspan="8" class="text-center text-muted">No items</td></tr>');
+
+            // ── Totals ────────────────────────────────────────────────
+            const afterDisc   = calcSubtotal - calcDisc + calcTax;
+            const extraDiscAmt = afterDisc * (d.extraDiscount / 100);
+            const total       = afterDisc - extraDiscAmt;
+
+            $('#dSubtotal').text(s + calcSubtotal.toFixed(2));
+
+            if (calcTax > 0) {
+                $('#dTaxAmt').text('+' + s + calcTax.toFixed(2));
+            } else {
+                $('#dTaxLine').hide();
+            }
+
+            if (calcDisc > 0 || extraDiscAmt > 0) {
+                $('#dDiscAmt').text('-' + s + (calcDisc + extraDiscAmt).toFixed(2));
+            } else {
+                $('#dDiscLine').hide();
+            }
+
+            $('#dTotalLabel').text(`Total (${cur})`);
+            $('#dTotal').text(s + total.toFixed(2));
+            $('#dTotalWords').text(numberToWords(Math.round(total)) + ' ' + cur);
+
+            // ── Notes / Terms ─────────────────────────────────────────
+            if (d.notes) { $('#dNotes').text(d.notes); $('#dNotesSection').show(); }
+            if (d.terms) { $('#dTerms').text(d.terms); $('#dTermsSection').show(); }
+        }
+
+        function numberToWords(n) {
+            const ones = ['','One','Two','Three','Four','Five','Six','Seven','Eight','Nine',
+                          'Ten','Eleven','Twelve','Thirteen','Fourteen','Fifteen','Sixteen',
+                          'Seventeen','Eighteen','Nineteen'];
+            const tens = ['','','Twenty','Thirty','Forty','Fifty','Sixty','Seventy','Eighty','Ninety'];
+            if (n === 0) return 'Zero';
+            function h(n) {
+                if (n < 20) return ones[n];
+                if (n < 100) return tens[Math.floor(n/10)] + (n%10 ? ' '+ones[n%10] : '');
+                return ones[Math.floor(n/100)]+' Hundred'+(n%100?' '+h(n%100):'');
+            }
+            let r = '';
+            if (n >= 1000000) { r += h(Math.floor(n/1000000))+' Million '; n %= 1000000; }
+            if (n >= 1000)    { r += h(Math.floor(n/1000))+' Thousand '; n %= 1000; }
+            if (n > 0)        r += h(n);
+            return r.trim();
+        }
+
+        function esc(s) {
+            return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+        }
+    </script>
+}

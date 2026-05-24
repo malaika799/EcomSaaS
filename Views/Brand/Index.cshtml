@@ -1,0 +1,129 @@
+﻿@model IEnumerable<EcomSaaS.Models.Brand>
+
+@{
+    ViewData["Title"] = "Brands";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    /* ✅ Fix dropdown width */
+    .dataTables_length select {
+        min-width: 70px;
+        padding-right: 1.5rem;
+    }
+</style>
+
+<div class="card shadow-sm p-3">
+    <!-- Header with Title & Button -->
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h4 class="fw-bold mb-0">@ViewData["Title"]</h4>
+        <a asp-action="Create" class="btn btn-sm btn-primary px-3">
+            <i class="ti ti-plus me-1"></i> New Brand
+        </a>
+    </div>
+
+    <!-- ✅ Custom search bar -->
+    <div class="d-flex justify-content-end mb-3">
+        <div id="customSearch" class="input-group" style="max-width: 250px;">
+            <input type="text" class="form-control form-control-sm" placeholder="Search Brands..." />
+            <span class="input-group-text">
+                <i class="ti ti-search"></i>
+            </span>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="table-responsive">
+        <table id="brandsTable" class="table table-striped table-hover align-middle text-center">
+            <thead class="table-light">
+                <tr>
+                    <th>ID</th>
+                    <th>Brand</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th style="width: 150px;">Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model.Select((value, index) => new { value, index }))
+                {
+                    <tr>
+                        <td>@(item.index + 1)</td>
+                        <td>
+                            @if (!string.IsNullOrEmpty(item.value.ImageUrl))
+                            {
+                                <img src="@item.value.ImageUrl" alt="@item.value.Name"
+                                     class="img-thumbnail"
+                                     style="width: 60px; height: 60px; object-fit: cover;" />
+                            }
+                            else
+                            {
+                                <span class="text-muted">No Image</span>
+                            }
+                        </td>
+                        <td>@item.value.Name</td>
+                        <td>@item.value.Description</td>
+                        <td>
+                            @if (item.value.IsActive)
+                            {
+                                <span class="badge bg-primary">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-secondary">Inactive</span>
+                            }
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm">
+                                <a asp-action="Details" asp-route-id="@item.value.Id" class="btn btn-outline-info" data-toggle="tooltip" title="View Details">
+                                    <i class="ti ti-eye"></i>
+                                </a>
+                                <a asp-action="Edit" asp-route-id="@item.value.Id" class="btn btn-outline-warning" data-toggle="tooltip" title="Edit Brand">
+                                    <i class="ti ti-pencil"></i>
+                                </a>
+                                <a asp-action="Delete" asp-route-id="@item.value.Id" class="btn btn-outline-danger" data-toggle="tooltip" title="Delete Brand">
+                                    <i class="ti ti-trash"></i>
+                                </a>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <!-- DataTables CSS & JS -->
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap5.min.css" />
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap5.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var table = $('#brandsTable').DataTable({
+                paging: true,
+                searching: true,
+                ordering: true,
+                lengthMenu: [5, 10, 25, 50],
+                pageLength: 10,
+                language: {
+                    search: "",
+                    searchPlaceholder: "Search Brands...",
+                    paginate: {
+                        previous: '←',
+                        next: '→'
+                    },
+                    lengthMenu: "Rows per page: _MENU_ Entries"
+                },
+                dom: '<"top"t><"d-flex justify-content-between align-items-center mt-2 mb-2"l p>'
+            });
+
+            // ✅ Connect custom search bar
+            $('#customSearch input').on('keyup', function () {
+                table.search(this.value).draw();
+            });
+        });
+    </script>
+}

@@ -1,0 +1,69 @@
+﻿@model EcomSaaS.Models.Order
+@{
+    ViewData["Title"] = "Order Details";
+    Layout = "~/Views/Shared/_UserDashboardLayout.cshtml";
+}
+
+<div class="card shadow-sm">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="fw-bold mb-0">Order #@Model.OrderId</h5>
+        <span class="badge bg-info">@Model.OrderStatus</span>
+    </div>
+
+    <div class="card-body">
+        <div class="row mb-4">
+            <div class="col-md-6">
+                <h6 class="fw-bold">Customer Info</h6>
+                <p class="mb-1">@Model.FirstName @Model.LastName</p>
+                <p class="mb-1">@Model.Email</p>
+                <p class="mb-0">@Model.Phone</p>
+            </div>
+
+            <div class="col-md-6 text-md-end">
+                <h6 class="fw-bold">Order Info</h6>
+                <p class="mb-1">Payment: <b>@Model.PaymentMethod</b></p>
+                <p class="mb-1">Date: @Model.OrderDate.ToString("dd MMM yyyy")</p>
+                <p class="mb-0">Total: <b>$@Model.TotalAmount</b></p>
+            </div>
+        </div>
+
+        <div class="table-responsive">
+            <table class="table table-striped align-middle">
+                <thead class="table-dark">
+                    <tr>
+                        <th>Product</th>
+                        <th class="text-center">Qty</th>
+                        <th class="text-end">Price</th>
+                        <th class="text-end">Subtotal</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.OrderItems)
+                    {
+                        <tr>
+                            <td>@item.Product?.Name</td>
+                            <td class="text-center">@item.Quantity</td>
+                            <td class="text-end">$@item.Price</td>
+                            <td class="text-end">$@(item.Price* item.Quantity)</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+
+        <div class="text-end mt-3">
+            <h5>Total: $@Model.TotalAmount</h5>
+        </div>
+    </div>
+
+    <div class="card-footer text-end">
+        <a asp-action="Orders" class="btn btn-secondary btn-sm">
+            <i class="ti ti-arrow-left"></i> Back
+        </a>
+
+        <a asp-action="Invoice" asp-route-id="@Model.OrderId"
+           class="btn btn-outline-danger btn-sm">
+            <i class="ti ti-file-text"></i> Invoice
+        </a>
+    </div>
+</div>

@@ -1,0 +1,227 @@
+﻿@model EcomSaaS.Models.Order
+
+@{
+    ViewData["Title"] = "Edit Order";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+        .card h2 {
+            font-size: 20px;
+            font-weight: 700;
+            margin-bottom: 20px;
+        }
+
+    .form-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+    }
+
+    .form-group {
+        display: flex;
+        flex-direction: column;
+    }
+
+        .form-group label {
+            font-weight: 600;
+            margin-bottom: 6px;
+            color: #374151;
+        }
+
+    .form-control {
+        padding: 10px;
+        border: 1px solid #d1d5db;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+
+    textarea.form-control {
+        min-height: 100px;
+    }
+
+    .form-actions {
+        margin-top: 20px;
+    }
+
+    .btn {
+        padding: 8px 18px;
+        border-radius: 6px;
+        font-weight: 600;
+        font-size: 14px;
+        cursor: pointer;
+    }
+
+    .btn-save {
+        background: #7c3aed;
+        color: #fff;
+        border: none;
+    }
+
+    .btn-cancel {
+        background: #374151;
+        color: #fff;
+        margin-left: 10px;
+        border: none;
+    }
+
+    .grand-total {
+        font-weight: 700;
+        text-align: right;
+        margin-top: 10px;
+        font-size: 16px;
+    }
+</style>
+
+<div class="card">
+    <h2>Edit Order</h2>
+
+    <form asp-action="Edit" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" asp-for="OrderId" />
+
+        <!-- Customer Info -->
+        <div class="form-grid mb-3">
+            <div class="form-group">
+                <label asp-for="FirstName"></label>
+                <input asp-for="FirstName" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label asp-for="LastName"></label>
+                <input asp-for="LastName" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-grid mb-3">
+            <div class="form-group">
+                <label asp-for="Email"></label>
+                <input asp-for="Email" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label asp-for="Phone"></label>
+                <input asp-for="Phone" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-grid mb-3">
+            <div class="form-group">
+                <label asp-for="Country"></label>
+                <input asp-for="Country" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label asp-for="City"></label>
+                <input asp-for="City" class="form-control" />
+            </div>
+        </div>
+
+        <div class="form-group mb-3">
+            <label asp-for="Address"></label>
+            <textarea asp-for="Address" class="form-control"></textarea>
+        </div>
+
+        <div class="form-grid mb-3">
+            <div class="form-group">
+                <label asp-for="PaymentMethod"></label>
+                <input asp-for="PaymentMethod" class="form-control" />
+            </div>
+            <div class="form-group">
+                <label asp-for="OrderStatus"></label>
+                <select asp-for="OrderStatus" class="form-control">
+                    <option>Pending</option>
+                    <option>Processing</option>
+                    <option>Shipped</option>
+                    <option>Delivered</option>
+                    <option>Completed</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Order Items -->
+        @if (Model.OrderItems != null && Model.OrderItems.Any())
+        {
+            <h4 style="margin-top:30px;font-weight:700;">Order Items</h4>
+
+            <table class="table table-bordered" id="order-items-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th width="120">Price</th>
+                        <th width="120">Quantity</th>
+                        <th width="140">Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.OrderItems.Count; i++)
+                    {
+                        <tr>
+                            <td>
+                                @Model.OrderItems[i].ProductName
+
+                                <!-- 🔴 REQUIRED hidden fields -->
+                                <input type="hidden" asp-for="OrderItems[i].OrderItemId" />
+                                <input type="hidden" asp-for="OrderItems[i].ProductName" />
+                                <input type="hidden" asp-for="OrderItems[i].Price" />
+                            </td>
+                            <td>
+                                @Model.OrderItems[i].Price.ToString("0.00")
+                            </td>
+                            <td>
+                                <input asp-for="OrderItems[i].Quantity"
+                                       type="number"
+                                       min="1"
+                                       class="form-control quantity-input" />
+                            </td>
+                            <td class="item-total">
+                                @(Model.OrderItems[i].Price * Model.OrderItems[i].Quantity)
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+
+            <div class="grand-total">
+                Grand Total: <span id="grand-total">@Model.OrderItems.Sum(x => x.Price * x.Quantity).ToString("0.00")</span>
+            </div>
+        }
+
+        <div class="form-actions">
+            <button type="submit" class="btn btn-save">💾 Update</button>
+            <a asp-action="Index" class="btn btn-cancel">Cancel</a>
+        </div>
+    </form>
+</div>
+
+<partial name="_ValidationScriptsPartial" />
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        function updateTotals() {
+            let grandTotal = 0;
+            document.querySelectorAll("#order-items-table tbody tr").forEach(row => {
+                const price = parseFloat(row.cells[1].textContent);
+                const qty = parseInt(row.querySelector(".quantity-input").value) || 0;
+                const total = price * qty;
+                row.querySelector(".item-total").textContent = total.toFixed(2);
+                grandTotal += total;
+            });
+            document.getElementById("grand-total").textContent = grandTotal.toFixed(2);
+        }
+
+        // Attach event listeners to quantity inputs
+        document.querySelectorAll(".quantity-input").forEach(input => {
+            input.addEventListener("input", updateTotals);
+        });
+
+        // Initial calculation on page load
+        updateTotals();
+    });
+</script>

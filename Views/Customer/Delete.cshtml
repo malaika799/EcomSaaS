@@ -1,0 +1,150 @@
+﻿@model EcomSaaS.Models.Customer
+
+@{
+    ViewData["Title"] = "Delete Customer";
+    Layout = "_AdminLayout";
+}
+
+<style>
+    .card {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 24px;
+        margin: 20px auto;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+        /* max-width: 800px; */
+    }
+
+        .card h2 {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: #dc2626; /* red */
+            text-align: center;
+        }
+
+    .alert-warning {
+        background: #fef2f2;
+        border: 1px solid #fecaca;
+        color: #b91c1c;
+        border-radius: 6px;
+        padding: 18px;
+        text-align: center;
+        margin-bottom: 25px;
+    }
+
+        .alert-warning h4 {
+            font-size: 18px;
+            font-weight: 600;
+            margin-bottom: 8px;
+        }
+
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 18px;
+        background: #f9fafb;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        padding: 18px;
+        margin-bottom: 20px;
+    }
+
+    .info-item strong {
+        display: block;
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 4px;
+    }
+
+    .info-item p {
+        margin: 0;
+        color: #4b5563;
+    }
+
+    /* Buttons */
+    .form-actions {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-start;
+        gap: 12px;
+    }
+
+    .btn {
+        padding: 10px 20px;
+        border-radius: 6px;
+        font-weight: 600;
+        cursor: pointer;
+        font-size: 14px;
+        border: none;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        transition: all 0.2s ease;
+    }
+
+    .btn-delete {
+        background: #dc2626; /* red */
+        color: #fff;
+    }
+
+        .btn-delete:hover {
+            background: #b91c1c;
+        }
+
+    .btn-cancel {
+        background: #374151; /* dark gray */
+        color: #fff;
+    }
+
+        .btn-cancel:hover {
+            background: #111827;
+        }
+</style>
+
+<div class="card">
+    <h2>Delete Customer</h2>
+
+    <!-- Warning Message -->
+    <div class="alert-warning">
+        <h4><i class="ti ti-alert-triangle me-2"></i> Warning!</h4>
+        <p>
+            Are you sure you want to permanently delete this customer?
+            <strong>This action cannot be undone.</strong>
+        </p>
+    </div>
+
+    <!-- Customer Info Grid -->
+    <div class="info-grid">
+        <div class="info-item">
+            <strong>Customer Name</strong>
+            <p>@Model.Name</p>
+        </div>
+        <div class="info-item">
+            <strong>Email</strong>
+            <p>@Model.Email</p>
+        </div>
+        <div class="info-item">
+            <strong>Phone Number</strong>
+            <p>@Model.PhoneNumber</p>
+        </div>
+        <div class="info-item">
+            <strong>Address</strong>
+            <p>@Model.Address</p>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <form asp-action="DeleteConfirmed" method="post">
+        <input type="hidden" asp-for="Id" />
+        <div class="form-actions">
+            <button type="submit" class="btn btn-delete">
+                <i class="ti ti-trash"></i> Delete
+            </button>
+            <a asp-action="Index" class="btn btn-cancel">
+                <i class="ti ti-x"></i> Cancel
+            </a>
+        </div>
+    </form>
+</div>

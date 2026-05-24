@@ -1,0 +1,428 @@
+﻿@model IEnumerable<EcomSaaS.Models.Product>
+@{
+    ViewData["Title"] = ViewBag.CategoryName;
+    Layout = "_Layout";
+}
+
+<div class="tf-page-title" style="margin-top: 94px;">
+    <div class="container-full text-center">
+        <div class="heading">@ViewBag.CategoryName</div>
+        <p class="text-center text-2 text_black-2 mt_5">Explore the latest men’s fashion</p>
+    </div>
+</div>
+
+<section class="flat-spacing-2">
+    <div class="container">
+        <!-- Toolbar (Filter, Grid Layout, Sorting) -->
+        <div class="tf-shop-control grid-3 align-items-center">
+            <div class="tf-control-filter">
+                <a href="#" class="tf-btn-filter" data-bs-toggle="offcanvas" data-bs-target="#filterShop">
+                    <span class="icon icon-filter"></span>
+                    <span class="text">Filter</span>
+                </a>
+            </div>
+            <ul class="tf-control-layout d-flex justify-content-center">
+                <li class="tf-view-layout-switch sw-layout-2 active" data-value-grid="grid-2">
+                    <div class="item"><span class="icon icon-grid-2"></span></div>
+                </li>
+                <li class="tf-view-layout-switch sw-layout-3 active" data-value-grid="grid-3">
+                    <div class="item"><span class="icon icon-grid-3"></span></div>
+                </li>
+                <li class="tf-view-layout-switch sw-layout-4" data-value-grid="grid-4">
+                    <div class="item"><span class="icon icon-grid-4"></span></div>
+                </li>
+                <li class="tf-view-layout-switch sw-layout-5 active" data-value-grid="grid-5">
+                    <div class="item"><span class="icon icon-grid-5"></span></div>
+                </li>
+                <li class="tf-view-layout-switch sw-layout-6 active" data-value-grid="grid-6">
+                    <div class="item"><span class="icon icon-grid-6"></span></div>
+                </li>
+            </ul>
+
+            <div class="tf-control-sorting d-flex justify-content-end">
+                <div class="tf-dropdown-sort" data-bs-toggle="dropdown">
+                    <div class="btn-select">
+                        <span class="text-sort-value">Featured</span>
+                        <span class="icon icon-arrow-down"></span>
+                    </div>
+                    <div class="dropdown-menu">
+                        <div class="select-item active"><span>Featured</span></div>
+                        <div class="select-item"><span>Best selling</span></div>
+                        <div class="select-item"><span>Alphabetically, A-Z</span></div>
+                        <div class="select-item"><span>Alphabetically, Z-A</span></div>
+                        <div class="select-item"><span>Price, low to high</span></div>
+                        <div class="select-item"><span>Price, high to low</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="grid-layout mt-4" data-grid="grid-4">
+            @foreach (var product in Model)
+            {
+                <div class="card-product fl-item">
+                    <div class="card-product-wrapper">
+                        <a href="@Url.Action("ProductDetail", "Home", new { id = product.Id })" class="product-img">
+                            <img class="lazyload img-product" src="@product.ImageUrl" alt="@product.Name" />
+                            <img class="lazyload img-hover" src="@product.ImageUrl" alt="@product.Name" />
+                        </a>
+
+                        <!-- Hover Icons -->
+                        <div class="list-product-btn">
+                            <a href="#" class="box-icon bg_white quick-add tf-btn-loading">
+                                <span class="icon icon-bag"></span>
+                                <span class="tooltip">Add to Cart</span>
+                            </a>
+                            <!-- ❤️ Added wishlist functionality -->
+                            <a href="#" class="box-icon bg_white wishlist btn-icon-action">
+                                <span class="icon icon-heart"></span>
+                                <span class="tooltip">Add to Wishlist</span>
+                                <span class="icon icon-delete"></span>
+                            </a>
+                            <!-- ❤️ End wishlist functionality -->
+                            <a href="#" class="box-icon bg_white compare btn-icon-action">
+                                <span class="icon icon-compare"></span>
+                                <span class="tooltip">Add to Compare</span>
+                                <span class="icon icon-check"></span>
+                            </a>
+                            <a href="@Url.Action("ProductDetail", "Home", new { id = product.Id })" class="box-icon bg_white quickview tf-btn-loading">
+                                <span class="icon icon-view"></span>
+                                <span class="tooltip">Quick View</span>
+                            </a>
+                        </div>
+
+                        <div class="size-list">
+                            <span>S</span>
+                            <span>M</span>
+                            <span>L</span>
+                            <span>XL</span>
+                        </div>
+                    </div>
+
+                    <div class="card-product-info text-center">
+                        <a href="@Url.Action("ProductDetail", "Home", new { id = product.Id })" class="title link fw-bold fs-4">@product.Name</a>
+                        <p class="text-muted mt-2">$@product.Price</p>
+
+                        <!-- Color Swatches -->
+                        <ul class="list-color-product d-flex justify-content-center mt-2">
+                            <li class="list-color-item color-swatch active" title="White">
+                                <span class="swatch-value bg_white"></span>
+                            </li>
+                            <li class="list-color-item color-swatch" title="Pink">
+                                <span class="swatch-value bg_purple"></span>
+                            </li>
+                            <li class="list-color-item color-swatch" title="Black">
+                                <span class="swatch-value bg_dark"></span>
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            }
+        </div>
+
+        <!-- pagination -->
+        <ul class="tf-pagination-wrap tf-pagination-list">
+            @*  <li class="active"><a href="#" class="pagination-link">1</a></li>
+            <li><a href="#" class="pagination-link animate-hover-btn">2</a></li>
+            <li><a href="#" class="pagination-link animate-hover-btn">3</a></li>
+            <li><a href="#" class="pagination-link animate-hover-btn">4</a></li>
+            <li><a href="#" class="pagination-link animate-hover-btn"><span class="icon icon-arrow-right"></span></a></li> *@
+        </ul>
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            const productGrid = document.querySelector(".grid-layout");
+            const paginationContainer = document.querySelector(".tf-pagination-wrap");
+            const sortDropdown = document.querySelector(".tf-dropdown-sort .dropdown-menu");
+
+            let currentPage = 1;
+            let currentSort = "";
+
+            // 🔄 Load products dynamically (AJAX)
+            function loadProducts(page = 1, sort = "") {
+                 fetch(`@Url.Action("CategoryProducts", "Home")?id=@ViewBag.CategoryId&page=${page}&sortOrder=${sort}`, {
+                    headers: { "X-Requested-With": "XMLHttpRequest" }
+                })
+                .then(res => res.json())
+                .then(data => {
+                    renderProducts(data.products);
+                    renderPagination(data.pagination);
+                    currentPage = data.pagination.currentPage;
+                    window.scrollTo({ top: 0, behavior: "smooth" });
+                })
+                .catch(err => console.error("Error loading products:", err));
+            }
+
+            // 🧩 Render products (with wishlist, compare, sizes & colors)
+            function renderProducts(products) {
+                productGrid.innerHTML = "";
+
+                if (!products.length) {
+                    productGrid.innerHTML = "<p class='text-center mt-4'>No products found.</p>";
+                    return;
+                }
+
+                products.forEach(p => {
+                    const card = `
+                        <div class="card-product fl-item">
+                            <div class="card-product-wrapper">
+                                <a href="/Home/ProductDetail/${p.id}" class="product-img">
+                                    <img class="lazyload img-product" src="${p.imageUrl}" alt="${p.name}" />
+                                    <img class="lazyload img-hover" src="${p.imageUrl}" alt="${p.name}" />
+                                </a>
+
+                                <!-- Hover icons -->
+                                <div class="list-product-btn">
+                                    <a href="#" class="box-icon bg_white quick-add tf-btn-loading">
+                                        <span class="icon icon-bag"></span>
+                                        <span class="tooltip">Add to Cart</span>
+                                    </a>
+
+                                    <!-- ❤️ Wishlist -->
+                                    <a href="#" class="box-icon bg_white wishlist btn-icon-action">
+                                        <span class="icon icon-heart"></span>
+                                        <span class="tooltip">Add to Wishlist</span>
+                                    </a>
+
+                                    <!-- ⚖️ Compare -->
+                                    <a href="#" class="box-icon bg_white compare btn-icon-action">
+                                        <span class="icon icon-compare"></span>
+                                        <span class="tooltip">Add to Compare</span>
+                                    </a>
+
+                                    <!-- 👁️ Quick View -->
+                                    <a href="/Home/ProductDetail/${p.id}" class="box-icon bg_white quickview tf-btn-loading">
+                                        <span class="icon icon-view"></span>
+                                        <span class="tooltip">Quick View</span>
+                                    </a>
+                                </div>
+
+                                <!-- 🧵 Sizes -->
+                                <div class="size-list">
+                                    <span>S</span>
+                                    <span>M</span>
+                                    <span>L</span>
+                                    <span>XL</span>
+                                </div>
+                            </div>
+
+                            <div class="card-product-info text-center">
+                                <a href="/Home/ProductDetail/${p.id}" class="title link fw-bold fs-4">${p.name}</a>
+                                <p class="text-muted mt-2">$${p.price}</p>
+
+                                <!-- 🎨 Color Swatches -->
+                                <ul class="list-color-product d-flex justify-content-center mt-2">
+                                    <li class="list-color-item color-swatch active" title="White">
+                                        <span class="swatch-value bg_white"></span>
+                                    </li>
+                                    <li class="list-color-item color-swatch" title="Purple">
+                                        <span class="swatch-value bg_purple"></span>
+                                    </li>
+                                    <li class="list-color-item color-swatch" title="Black">
+                                        <span class="swatch-value bg_dark"></span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>`;
+                    productGrid.insertAdjacentHTML("beforeend", card);
+                });
+            }
+
+            // 📄 Render pagination (dynamic, responsive)
+            function renderPagination(pagination) {
+                paginationContainer.innerHTML = "";
+                const cur = pagination.currentPage;
+                const total = pagination.totalPages;
+
+                if (total <= 1) {
+                    paginationContainer.style.display = "none";
+                    return;
+                } else {
+                    paginationContainer.style.display = "flex";
+                }
+
+                // Prev
+                paginationContainer.insertAdjacentHTML("beforeend", `
+                    <li class="${cur === 1 ? "disabled" : ""}">
+                        <a href="#" class="pagination-link" data-page="${cur - 1}">
+                            <span class="icon icon-arrow-left"></span>
+                        </a>
+                    </li>`);
+
+                // Page numbers
+                const maxVisible = 3;
+                let start = Math.max(1, cur - maxVisible);
+                let end = Math.min(total, cur + maxVisible);
+
+                if (start > 1) {
+                    paginationContainer.insertAdjacentHTML("beforeend", `<li><a href="#" class="pagination-link" data-page="1">1</a></li>`);
+                    if (start > 2)
+                        paginationContainer.insertAdjacentHTML("beforeend", `<li><span class="pagination-ellipsis">...</span></li>`);
+                }
+
+                for (let i = start; i <= end; i++) {
+                    paginationContainer.insertAdjacentHTML("beforeend", `
+                        <li class="${i === cur ? "active" : ""}">
+                            <a href="#" class="pagination-link" data-page="${i}">${i}</a>
+                        </li>`);
+                }
+
+                if (end < total) {
+                    if (end < total - 1)
+                        paginationContainer.insertAdjacentHTML("beforeend", `<li><span class="pagination-ellipsis">...</span></li>`);
+                    paginationContainer.insertAdjacentHTML("beforeend", `<li><a href="#" class="pagination-link" data-page="${total}">${total}</a></li>`);
+                }
+
+                // Next
+                paginationContainer.insertAdjacentHTML("beforeend", `
+                    <li class="${cur === total ? "disabled" : ""}">
+                        <a href="#" class="pagination-link" data-page="${cur + 1}">
+                            <span class="icon icon-arrow-right"></span>
+                        </a>
+                    </li>`);
+            }
+
+            // 📑 Pagination click handler
+            paginationContainer.addEventListener("click", function (e) {
+                const link = e.target.closest(".pagination-link");
+                if (!link || link.parentElement.classList.contains("disabled")) return;
+                e.preventDefault();
+                const page = parseInt(link.dataset.page);
+                if (!isNaN(page)) loadProducts(page, currentSort);
+            });
+
+            // 🧭 Sorting handler
+            sortDropdown.addEventListener("click", function (e) {
+                const item = e.target.closest(".select-item");
+                if (item) {
+                    const text = item.textContent.trim();
+                    document.querySelector(".text-sort-value").textContent = text;
+
+                    switch (text) {
+                        case "Price, low to high": currentSort = "price_asc"; break;
+                        case "Price, high to low": currentSort = "price_desc"; break;
+                        case "Alphabetically, A-Z": currentSort = "name_asc"; break;
+                        case "Alphabetically, Z-A": currentSort = "name_desc"; break;
+                        default: currentSort = "";
+                    }
+
+                    loadProducts(1, currentSort);
+                }
+            });
+
+            // 🚀 Initial load
+            loadProducts();
+        });
+    </script>
+
+    <!-- ❤️ Wishlist Script -->
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+            // ❤️ Handle Add to Wishlist click
+            document.body.addEventListener("click", function (e) {
+                const btn = e.target.closest(".wishlist.btn-icon-action");
+                if (!btn) return;
+
+                e.preventDefault();
+                const card = btn.closest(".card-product");
+                const productId = card?.querySelector("a.product-img")
+                    ?.getAttribute("href")
+                    ?.split("/")
+                    ?.pop();
+
+                if (!productId) return;
+
+                fetch("@Url.Action("AddToWishlist", "Home")", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: `productId=${productId}`
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        btn.classList.add("active");
+                        alert("❤️ " + data.message);
+                        updateWishlistBadge(data.count);
+                    } else {
+                        alert("⚠️ " + data.message);
+                    }
+                })
+                .catch(err => console.error(err));
+            });
+
+            // 🔢 Update wishlist badge
+            function updateWishlistBadge(count) {
+                const badge = document.querySelector(".wishlist-count");
+                if (badge) badge.textContent = count;
+            }
+
+            // 🚀 Load wishlist count on page load
+            fetch("@Url.Action("GetWishlistCount", "Home")")
+                .then(res => res.json())
+                .then(data => updateWishlistBadge(data.count));
+        });
+    </script>
+
+    <script>
+        document.addEventListener("DOMContentLoaded", function () {
+
+            // 🛒 Handle Add to Cart Click
+            document.body.addEventListener("click", function (e) {
+                const btn = e.target.closest(".quick-add");
+                if (!btn) return;
+
+                e.preventDefault();
+
+                const card = btn.closest(".card-product");
+                const productId = card?.querySelector("a.product-img")
+                    ?.getAttribute("href")
+                    ?.split("/")
+                    ?.pop();
+
+                if (!productId) return;
+
+                fetch("@Url.Action("AddToCart", "Home")", {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/x-www-form-urlencoded",
+                        "X-Requested-With": "XMLHttpRequest"
+                    },
+                    body: `productId=${productId}`
+                })
+                .then(res => res.json())
+                .then(data => {
+                    if (data.success) {
+                        alert("🛒 " + data.message);
+                        btn.classList.add("in-cart");
+                        btn.querySelector(".tooltip").textContent = "Already in Cart";
+                        updateCartBadge(data.count);
+                    } else {
+                        alert("⚠️ " + data.message);
+                        btn.classList.add("in-cart");
+                        btn.querySelector(".tooltip").textContent = "Already in Cart";
+                    }
+                })
+                .catch(err => console.error("Cart Error:", err));
+            });
+
+            // 🔄 Update Cart Badge Function
+            function updateCartBadge(count) {
+                const badge = document.querySelector(".cart-count");
+                if (badge) badge.textContent = count;
+            }
+
+            // 🚀 Load cart count on page load
+            fetch("@Url.Action("GetCartCount", "Home")")
+                .then(res => res.json())
+                .then(data => updateCartBadge(data.count))
+                .catch(err => console.error("Cart Count Error:", err));
+        });
+    </script>
+
+}
